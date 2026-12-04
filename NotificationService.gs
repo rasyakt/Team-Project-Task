@@ -54,7 +54,7 @@ const NotificationService = {
     const today = todayDateJakarta();
     const users = DB.readAll('Users').filter(function(u) {
       return u.account_status === 'Active' &&
-        (u.role === ROLES.MEMBER || u.role === ROLES.INTERN || u.role === ROLES.TEAM_LEADER);
+        (PermissionService.isMemberOrIntern(u) || u.role === ROLES.TEAM_LEADER);
     });
     const worklogs = DB.readAll('Worklogs').filter(function(w) {
       return w.activity_date === today &&

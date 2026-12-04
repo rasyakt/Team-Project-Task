@@ -17,7 +17,7 @@ const PermissionService = {
   },
 
   isMemberOrIntern: function(user) {
-    return user && (user.role === ROLES.MEMBER || user.role === ROLES.INTERN);
+    return user && [ROLES.MEMBER, ROLES.INTERN, ROLES.PKL, ROLES.KP, ROLES.MAGANGHUB].indexOf(user.role) !== -1;
   },
 
   canManageUsers: function(user) {

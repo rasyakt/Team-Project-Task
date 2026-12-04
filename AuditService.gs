@@ -25,7 +25,7 @@ const AuditService = {
       throw new Error('Anda tidak memiliki izin untuk melihat Audit Log.');
     }
     let logs = DB.readAll('AuditLogs');
-    if (currentUser.role === ROLES.MEMBER || currentUser.role === ROLES.INTERN) {
+    if (PermissionService.isMemberOrIntern(currentUser)) {
       logs = logs.filter(function(l) { return l.user_id === currentUser.user_id; });
     }
     logs.sort(function(a, b) {

@@ -17,7 +17,10 @@ const ROLES = {
   MANAGER: 'Manager',
   TEAM_LEADER: 'Team Leader',
   MEMBER: 'Member',
-  INTERN: 'Intern'
+  INTERN: 'Intern',
+  PKL: 'PKL',
+  KP: 'KP',
+  MAGANGHUB: 'MagangHub'
 };
 
 const WORK_STATUSES = [
