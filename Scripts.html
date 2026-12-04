@@ -17,6 +17,9 @@
       if (localStorage.getItem('HCS_THEME') === 'light') {
         document.body.classList.add('light-mode');
       }
+      if (localStorage.getItem('HCS_SIDEBAR_COLLAPSED') === 'true') {
+        document.body.classList.add('sidebar-collapsed');
+      }
       this.syncThemeButton();
       this.startLiveClock();
       this.setLoading(true, 'Menghubungkan ke LEN HCS Project Hub...');
@@ -260,6 +263,11 @@
     toggleSidebar: function(open) {
       document.getElementById('sidebar').classList.toggle('open', open);
       document.getElementById('sidebar-overlay').classList.toggle('open', open);
+    },
+
+    toggleSidebarCollapse: function() {
+      const collapsed = document.body.classList.toggle('sidebar-collapsed');
+      localStorage.setItem('HCS_SIDEBAR_COLLAPSED', collapsed ? 'true' : 'false');
     },
 
     toggleNotifications: function() {

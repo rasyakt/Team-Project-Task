@@ -131,54 +131,65 @@
     <aside id="sidebar" class="sidebar">
       <div class="sidebar-brand">
         <div class="brand-logo"><?!= include('Logo'); ?></div>
-        <div>
+        <div class="sidebar-brand-text">
           <div style="font-weight:800;font-size:14px;">LEN HCS Hub</div>
           <div class="text-xs text-muted">Proyek &amp; Laporan</div>
         </div>
       </div>
 
       <nav class="sidebar-nav">
-        <button class="nav-item active" data-page="dashboard" onclick="App.navigate('dashboard')">
+        <div class="nav-group-label">Utama</div>
+        <button class="nav-item active" data-page="dashboard" title="Beranda" onclick="App.navigate('dashboard')">
           <svg class="nav-icon" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>
-          <span>Dashboard</span>
+          <span>Beranda</span>
         </button>
-        <button class="nav-item" data-page="my-tasks" onclick="App.navigate('my-tasks')">
+        <button class="nav-item" data-page="my-tasks" title="Tugas" onclick="App.navigate('my-tasks')">
           <svg class="nav-icon" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
           <span>Tugas</span>
         </button>
-        <button class="nav-item" data-page="projects" onclick="App.navigate('projects')">
+        <button class="nav-item" data-page="projects" title="Proyek" onclick="App.navigate('projects')">
           <svg class="nav-icon" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
           <span>Proyek</span>
         </button>
-        <button class="nav-item" data-page="worklogs" onclick="App.navigate('worklogs')">
+        <button class="nav-item" data-page="worklogs" title="Laporan Harian" onclick="App.navigate('worklogs')">
           <svg class="nav-icon" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
           <span>Laporan Harian</span>
         </button>
-        <button class="nav-item" data-page="team" onclick="App.navigate('team')">
+
+        <div class="nav-group-label">Kolaborasi</div>
+        <button class="nav-item" data-page="team" title="Ruang Tim" onclick="App.navigate('team')">
           <svg class="nav-icon" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
           <span>Ruang Tim</span>
         </button>
-        <button class="nav-item" data-page="chat" onclick="App.navigate('chat')">
+        <button class="nav-item" data-page="chat" title="Obrolan Tim" onclick="App.navigate('chat')">
           <svg class="nav-icon" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
           <span>Obrolan Tim</span>
         </button>
-        <button class="nav-item" data-page="issues" onclick="App.navigate('issues')">
+        <button class="nav-item" data-page="issues" title="Kendala" onclick="App.navigate('issues')">
           <svg class="nav-icon" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
           <span>Kendala</span>
         </button>
-        <button class="nav-item" data-page="reports" onclick="App.navigate('reports')">
+
+        <div class="nav-group-label">Laporan &amp; Sistem</div>
+        <button class="nav-item" data-page="reports" title="Laporan & Grafik" onclick="App.navigate('reports')">
           <svg class="nav-icon" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
           <span>Laporan &amp; Grafik</span>
         </button>
-        <button class="nav-item" data-page="settings" onclick="App.navigate('settings')">
+        <button class="nav-item" data-page="settings" title="Pengaturan" onclick="App.navigate('settings')">
           <svg class="nav-icon" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
           <span>Pengaturan</span>
         </button>
       </nav>
 
       <div class="sidebar-footer">
-        <div class="font-semibold" id="sidebar-user-name">-</div>
-        <div id="sidebar-user-role" class="text-xs">-</div>
+        <div class="sidebar-footer-info">
+          <div class="font-semibold" id="sidebar-user-name">-</div>
+          <div id="sidebar-user-role" class="text-xs">-</div>
+        </div>
+        <button type="button" class="sidebar-collapse-btn" onclick="App.toggleSidebarCollapse()" title="Ciutkan / Perluas Menu">
+          <svg class="sidebar-collapse-icon" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="11 17 6 12 11 7"/><polyline points="18 17 13 12 18 7"/></svg>
+          <span class="sidebar-collapse-label">Ciutkan menu</span>
+        </button>
       </div>
     </aside>
 
