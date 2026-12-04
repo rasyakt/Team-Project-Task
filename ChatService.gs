@@ -9,6 +9,8 @@ const ChatService = {
     const users = DB.readAll('Users');
     const userMap = {};
     users.forEach(function(u) { userMap[u.user_id] = u; });
+    const msgMap = {};
+    messages.forEach(function(m) { msgMap[m.message_id] = m; });
 
     const isTeam = !targetId || targetId === 'TEAM';
     const filtered = messages.filter(function(m) {
@@ -25,15 +27,21 @@ const ChatService = {
 
     return filtered.slice(-100).map(function(m) {
       const s = userMap[m.sender_id] || {};
+      const hasReply = Boolean(m.reply_to_id && !/^\d{4}-\d{2}-\d{2}T/.test(m.reply_to_id));
+      const parent = hasReply ? msgMap[m.reply_to_id] : null;
+      const parentSender = parent ? (userMap[parent.sender_id] || {}) : null;
       return Object.assign({}, m, {
+        reply_to_id: hasReply ? m.reply_to_id : '',
         sender_name: s.full_name || 'Pengguna',
         sender_role: s.role || '',
-        sender_character: s.character_id || 'char-dev-blue'
+        sender_character: s.character_id || 'char-dev-blue',
+        reply_sender: hasReply ? (parent ? (parentSender.full_name || 'Pengguna') : 'Pesan dihapus') : '',
+        reply_content: hasReply ? (parent ? parent.content : '') : ''
       });
     });
   },
 
-  sendMessage: function(currentUser, targetId, content) {
+  sendMessage: function(currentUser, targetId, content, replyToId) {
     const clean = Validator.cleanString(content, 1000);
     if (!clean) throw new Error('Pesan tidak boleh kosong.');
 
@@ -43,11 +51,16 @@ const ChatService = {
       if (!receiver) throw new Error('Penerima pesan tidak ditemukan.');
     }
 
+    const cleanReplyId = Validator.cleanString(replyToId);
+    const parent = cleanReplyId ? DB.findById('Messages', cleanReplyId) : null;
+    const parentSender = parent ? DB.findById('Users', parent.sender_id) : null;
+
     const created = DB.insert('Messages', {
       sender_id: currentUser.user_id,
       receiver_id: isTeam ? 'TEAM' : targetId,
       channel: isTeam ? 'TEAM' : 'DM',
-      content: clean
+      content: clean,
+      reply_to_id: cleanReplyId
     });
 
     if (!isTeam && targetId !== currentUser.user_id) {
@@ -64,7 +77,9 @@ const ChatService = {
     return Object.assign({}, created, {
       sender_name: currentUser.full_name,
       sender_role: currentUser.role,
-      sender_character: currentUser.character_id || 'char-dev-blue'
+      sender_character: currentUser.character_id || 'char-dev-blue',
+      reply_sender: parent ? (parentSender ? parentSender.full_name : 'Pengguna') : '',
+      reply_content: parent ? parent.content : ''
     });
   },
 

@@ -135,7 +135,7 @@ const SHEET_SCHEMAS = {
   ],
   Messages: [
     'message_id', 'sender_id', 'receiver_id', 'channel', 'content',
-    'created_at', 'updated_at'
+    'created_at', 'updated_at', 'reply_to_id'
   ],
   Milestones: [
     'milestone_id', 'project_id', 'title', 'description', 'due_date',

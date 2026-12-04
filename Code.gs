@@ -251,10 +251,10 @@ function apiListMessages(token, targetId) {
   });
 }
 
-function apiSendMessage(token, targetId, content) {
+function apiSendMessage(token, targetId, content, replyToId) {
   return withErrorHandling(function() {
     const user = AuthService.requireAuth(token);
-    return ChatService.sendMessage(user, targetId, content);
+    return ChatService.sendMessage(user, targetId, content, replyToId);
   });
 }
 

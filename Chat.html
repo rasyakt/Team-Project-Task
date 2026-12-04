@@ -6,6 +6,7 @@
   const ChatView = {
     activeTarget: 'TEAM',
     messages: [],
+    replyTo: null,
     _pollTimer: null,
 
     render: function(bundle) {
@@ -76,6 +77,7 @@
               <div class="text-xs text-muted">Memuat pesan...</div>
             </div>
 
+            <div id="chat-reply-preview" class="chat-reply-preview hidden"></div>
             <form class="chat-input-bar" onsubmit="ChatView.send(event)">
               <input id="chat-input" class="form-control" placeholder="Tulis pesan ke ${UI.escapeHtml(targetName)}..." autocomplete="off" required />
               <button type="submit" class="btn btn-primary">Kirim</button>
@@ -88,6 +90,7 @@
     selectTarget: function(targetId) {
       this.activeTarget = targetId;
       this.messages = [];
+      this.replyTo = null;
       App.renderCurrentPage();
     },
 
@@ -114,20 +117,28 @@
         const canDelete = isMine || App.user.role === 'Admin';
         const timeStr = (m.created_at || '').substring(11, 16);
         const menuItems = `
-          <button class="action-menu-item" onclick="UI.closeAllActionMenus();ChatView.openForwardModal('${m.message_id}')">Teruskan Pesan</button>
-          ${canDelete ? `<button class="action-menu-item danger" onclick="UI.closeAllActionMenus();ChatView.deleteMsg('${m.message_id}')">Hapus Pesan</button>` : ''}
+          <button class="action-menu-item" onclick="UI.closeAllActionMenus();ChatView.setReply('${m.message_id}')">${UI.icon('reply', 14)} Balas Pesan</button>
+          <button class="action-menu-item" onclick="UI.closeAllActionMenus();ChatView.openForwardModal('${m.message_id}')">${UI.icon('forward', 14)} Teruskan Pesan</button>
+          ${canDelete ? `<button class="action-menu-item danger" onclick="UI.closeAllActionMenus();ChatView.deleteMsg('${m.message_id}')">${UI.icon('trash', 14)} Hapus Pesan</button>` : ''}
         `;
+        const quoteHtml = m.reply_to_id ? `
+          <div class="chat-reply-quote ${isMine ? 'mine' : ''}">
+            <div class="text-xs font-bold">${UI.escapeHtml(m.reply_sender || 'Pesan')}</div>
+            <div class="text-xs" style="opacity:0.85;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${UI.escapeHtml(m.reply_content || 'Pesan tidak tersedia')}</div>
+          </div>
+        ` : '';
         return `
           <div class="chat-bubble-row ${isMine ? 'mine' : ''}">
             <div class="chat-bubble ${isMine ? 'mine' : ''}">
-              <div class="flex justify-between items-center gap-2 mb-1">
-                ${!isMine
-                  ? `<div class="text-xs font-bold" style="color:var(--accent);">${UI.escapeHtml(m.sender_name)} <span class="text-muted font-semibold">(${UI.escapeHtml(m.sender_role)})</span></div>`
-                  : '<span class="text-xs" style="opacity:0.75;">Anda</span>'}
-                ${UI.actionMenu(menuItems)}
+              <div class="chat-bubble-menu">${UI.actionMenu(menuItems)}</div>
+              ${!isMine && this.activeTarget === 'TEAM'
+                ? `<div class="text-xs font-bold mb-1" style="color:var(--accent);padding-right:20px;">${UI.escapeHtml(m.sender_name)}</div>`
+                : ''}
+              ${quoteHtml}
+              <div class="chat-bubble-body">
+                <span class="text-sm" style="white-space:pre-wrap;word-break:break-word;">${UI.escapeHtml(m.content)}</span>
+                <span class="chat-time">${UI.escapeHtml(timeStr)}</span>
               </div>
-              <div class="text-sm" style="white-space:pre-wrap;word-break:break-word;">${UI.escapeHtml(m.content)}</div>
-              <div class="text-xs mt-1" style="opacity:0.7;text-align:right;">${UI.escapeHtml(timeStr)} WIB</div>
             </div>
           </div>
         `;
@@ -137,13 +148,47 @@
       }
     },
 
+    setReply: function(messageId) {
+      const msg = this.messages.filter(function(m) { return m.message_id === messageId; })[0];
+      if (!msg) return;
+      this.replyTo = msg;
+      this.renderReplyPreview();
+      const input = document.getElementById('chat-input');
+      if (input) input.focus();
+    },
+
+    clearReply: function() {
+      this.replyTo = null;
+      this.renderReplyPreview();
+    },
+
+    renderReplyPreview: function() {
+      const box = document.getElementById('chat-reply-preview');
+      if (!box) return;
+      if (!this.replyTo) {
+        box.classList.add('hidden');
+        box.innerHTML = '';
+        return;
+      }
+      box.classList.remove('hidden');
+      box.innerHTML = `
+        <div style="min-width:0;flex:1;">
+          <div class="text-xs font-bold" style="color:var(--accent);">Membalas ${UI.escapeHtml(this.replyTo.sender_name)}</div>
+          <div class="text-xs text-muted" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${UI.escapeHtml(this.replyTo.content)}</div>
+        </div>
+        <button type="button" class="btn btn-ghost btn-sm" style="padding:2px 6px;" onclick="ChatView.clearReply()">✕</button>
+      `;
+    },
+
     send: async function(e) {
       e.preventDefault();
       const input = document.getElementById('chat-input');
       const text = (input.value || '').trim();
       if (!text) return;
+      const replyId = this.replyTo ? this.replyTo.message_id : '';
       input.value = '';
-      const res = await App.runGas('apiSendMessage', [App.token, this.activeTarget, text]);
+      this.clearReply();
+      const res = await App.runGas('apiSendMessage', [App.token, this.activeTarget, text, replyId]);
       if (res && res.success) {
         this.messages.push(res.data);
         this.renderMessages(true);
@@ -193,7 +238,13 @@
     },
 
     deleteMsg: async function(messageId) {
-      if (!confirm('Yakin ingin menghapus pesan ini?')) return;
+      const ok = await UI.confirm({
+        title: 'Hapus Pesan',
+        message: 'Pesan yang sudah dihapus tidak dapat dikembalikan. Yakin ingin menghapus pesan ini?',
+        confirmText: 'Ya, Hapus',
+        danger: true
+      });
+      if (!ok) return;
       const res = await App.callServerRaw('apiDeleteMessage', [App.token, messageId]);
       if (res && res.success) {
         this.messages = this.messages.filter(function(m) { return m.message_id !== messageId; });

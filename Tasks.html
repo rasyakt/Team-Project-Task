@@ -277,8 +277,14 @@
     },
 
     deleteTask: async function(taskId) {
-      if (!confirm('Yakin ingin menghapus task ini?')) return;
-      await App.callServer('apiDeleteTask', [App.token, taskId], 'Task dihapus.');
+      const ok = await UI.confirm({
+        title: 'Hapus Tugas',
+        message: 'Tugas yang dihapus tidak dapat dikembalikan. Yakin ingin menghapus tugas ini?',
+        confirmText: 'Ya, Hapus',
+        danger: true
+      });
+      if (!ok) return;
+      await App.callServer('apiDeleteTask', [App.token, taskId], 'Tugas dihapus.');
       UI.closeModal();
     },
 

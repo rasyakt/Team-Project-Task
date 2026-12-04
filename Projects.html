@@ -140,7 +140,7 @@
                       <td>${UI.escapeHtml(m.position)}</td>
                       <td><span class="badge badge-gray">${UI.escapeHtml(m.role)}</span></td>
                       <td>${UI.escapeHtml(m.project_role)}</td>
-                      ${canManage ? `<td>${UI.actionMenu(`<button class="action-menu-item danger" onclick="UI.closeAllActionMenus();ProjectsView.removeMember('${m.id}')">Hapus Anggota</button>`)}</td>` : ''}
+                      ${canManage ? `<td>${UI.actionMenu(`<button class="action-menu-item danger" onclick="UI.closeAllActionMenus();ProjectsView.removeMember('${m.id}')">${UI.icon('trash', 14)} Hapus Anggota</button>`)}</td>` : ''}
                     </tr>`;
                   }).join('')}
                 </tbody>
@@ -163,7 +163,7 @@
                 </div>
                 <div class="flex items-center gap-2">
                   ${UI.statusBadge(ms.status)}
-                  ${canManage && ms.status !== 'Completed' ? UI.actionMenu(`<button class="action-menu-item" onclick="UI.closeAllActionMenus();ProjectsView.completeMilestone('${ms.milestone_id}')">Tandai Selesai</button>`) : ''}
+                  ${canManage && ms.status !== 'Completed' ? UI.actionMenu(`<button class="action-menu-item" onclick="UI.closeAllActionMenus();ProjectsView.completeMilestone('${ms.milestone_id}')">${UI.icon('check', 14)} Tandai Selesai</button>`) : ''}
                 </div>
               </div>`;
             }).join('') || '<div class="text-muted text-sm">Belum ada milestone.</div>'}

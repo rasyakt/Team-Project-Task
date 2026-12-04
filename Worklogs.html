@@ -199,8 +199,13 @@
       await App.callServer('apiReviewWorklog', [App.token, worklogId, decision, notes || ''], 'Worklog diperbarui ke status ' + decision);
     },
 
-    promptRevision: function(worklogId) {
-      const notes = prompt('Masukkan catatan revisi untuk anggota tim:');
+    promptRevision: async function(worklogId) {
+      const notes = await UI.prompt({
+        title: 'Minta Revisi Laporan',
+        message: 'Masukkan catatan bagian mana yang perlu diperbaiki oleh anggota tim:',
+        placeholder: 'Contoh: Mohon lengkapi hasil pekerjaan...',
+        confirmText: 'Kirim Revisi'
+      });
       if (notes === null) return;
       this.review(worklogId, 'Returned for Revision', notes);
     }

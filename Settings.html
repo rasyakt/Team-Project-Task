@@ -103,11 +103,11 @@
                       <td>${UI.statusBadge(u.account_status)}</td>
                       <td>
                         ${UI.actionMenu(`
-                          <button class="action-menu-item" onclick="UI.closeAllActionMenus();SettingsView.openEditUserModal('${u.user_id}')">Edit Pengguna</button>
+                          <button class="action-menu-item" onclick="UI.closeAllActionMenus();SettingsView.openEditUserModal('${u.user_id}')">${UI.icon('edit', 14)} Edit Pengguna</button>
                           <button class="action-menu-item" onclick="UI.closeAllActionMenus();SettingsView.toggleUserStatus('${u.user_id}', '${u.account_status}')">
-                            ${u.account_status === 'Active' ? 'Nonaktifkan Akun' : 'Aktifkan Akun'}
+                            ${UI.icon('power', 14)} ${u.account_status === 'Active' ? 'Nonaktifkan Akun' : 'Aktifkan Akun'}
                           </button>
-                          ${u.user_id !== App.user.user_id ? `<button class="action-menu-item danger" onclick="UI.closeAllActionMenus();SettingsView.deleteUser('${u.user_id}', '${UI.escapeHtml(u.full_name)}')">Hapus Pengguna</button>` : ''}
+                          ${u.user_id !== App.user.user_id ? `<button class="action-menu-item danger" onclick="UI.closeAllActionMenus();SettingsView.deleteUser('${u.user_id}', '${UI.escapeHtml(u.full_name)}')">${UI.icon('trash', 14)} Hapus Pengguna</button>` : ''}
                         `)}
                       </td>
                     </tr>`;
@@ -236,7 +236,13 @@
     },
 
     deleteUser: async function(userId, fullName) {
-      if (!confirm('Yakin ingin menghapus pengguna "' + fullName + '"?')) return;
+      const ok = await UI.confirm({
+        title: 'Hapus Pengguna',
+        message: 'Yakin ingin menghapus pengguna "' + fullName + '" dari sistem?',
+        confirmText: 'Ya, Hapus',
+        danger: true
+      });
+      if (!ok) return;
       await App.callServer('apiDeleteUser', [App.token, userId], 'Pengguna berhasil dihapus.');
     },
 
