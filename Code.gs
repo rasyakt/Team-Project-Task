@@ -242,6 +242,22 @@ function apiSaveCategories(token, categories) {
   });
 }
 
+/* ==================== CHAT API ==================== */
+
+function apiListMessages(token, targetId) {
+  return withErrorHandling(function() {
+    const user = AuthService.requireAuth(token);
+    return ChatService.listMessages(user, targetId);
+  });
+}
+
+function apiSendMessage(token, targetId, content) {
+  return withErrorHandling(function() {
+    const user = AuthService.requireAuth(token);
+    return ChatService.sendMessage(user, targetId, content);
+  });
+}
+
 function triggerDailyWorklogReminders() {
   return NotificationService.sendDailyWorklogReminders();
 }

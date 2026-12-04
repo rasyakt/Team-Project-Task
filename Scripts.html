@@ -219,6 +219,7 @@
         'projects': 'Daftar Proyek',
         'worklogs': 'Laporan Harian',
         'team': 'Ruang Tim & Kantor Virtual',
+        'chat': 'Obrolan Tim',
         'issues': 'Kendala & Hambatan',
         'reports': 'Laporan & Grafik',
         'settings': 'Pengaturan'
@@ -242,6 +243,7 @@
       else if (p === 'projects') container.innerHTML = ProjectsView.render(this.bundle);
       else if (p === 'worklogs') container.innerHTML = WorklogsView.render(this.bundle);
       else if (p === 'team') container.innerHTML = TeamView.render(this.bundle);
+      else if (p === 'chat') container.innerHTML = ChatView.render(this.bundle);
       else if (p === 'issues') container.innerHTML = IssuesView.render(this.bundle);
       else if (p === 'reports') container.innerHTML = ReportsView.render(this.bundle);
       else if (p === 'settings') container.innerHTML = SettingsView.render(this.bundle);

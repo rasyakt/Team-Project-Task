@@ -133,6 +133,10 @@ const SHEET_SCHEMAS = {
     'notification_id', 'user_id', 'type', 'title', 'message',
     'entity_type', 'entity_id', 'is_read', 'created_at', 'updated_at'
   ],
+  Messages: [
+    'message_id', 'sender_id', 'receiver_id', 'channel', 'content',
+    'created_at', 'updated_at'
+  ],
   Milestones: [
     'milestone_id', 'project_id', 'title', 'description', 'due_date',
     'status', 'order_index', 'created_at', 'updated_at'

@@ -194,6 +194,7 @@ const gsOrder = [
   'TaskService.gs',
   'WorklogService.gs',
   'IssueService.gs',
+  'ChatService.gs',
   'ReportService.gs',
   'SeedService.gs',
   'AuthService.gs',

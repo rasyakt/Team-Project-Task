@@ -1,0 +1,163 @@
+<script>
+  /**
+   * Chat.html
+   * Obrolan Grup Tim & Pesan Pribadi (Direct Message) antar anggota & leader.
+   */
+  const ChatView = {
+    activeTarget: 'TEAM',
+    messages: [],
+    _pollTimer: null,
+
+    render: function(bundle) {
+      const users = (bundle.users || []).filter(function(u) {
+        return u.account_status === 'Active' && u.user_id !== App.user.user_id;
+      });
+
+      let targetName = 'Grup Tim HCS';
+      let targetSub = 'Semua anggota tim & Project Manager';
+      if (this.activeTarget !== 'TEAM') {
+        const peer = users.filter(function(u) { return u.user_id === ChatView.activeTarget; })[0];
+        if (peer) {
+          targetName = peer.full_name;
+          targetSub = peer.position + ' • ' + (UI.findDynamicLabel(peer.work_status) || peer.work_status);
+        }
+      }
+
+      setTimeout(function() {
+        ChatView.loadMessages(true);
+        ChatView.startPolling();
+      }, 20);
+
+      return `
+        <div class="chat-layout">
+          <div class="card chat-sidebar">
+            <div class="font-bold text-sm mb-2">Saluran Obrolan</div>
+            <button type="button" class="chat-contact-btn ${this.activeTarget === 'TEAM' ? 'active' : ''}" onclick="ChatView.selectTarget('TEAM')">
+              <div class="flex items-center gap-2">
+                <span class="badge badge-blue" style="padding:6px;">
+                  <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                </span>
+                <div>
+                  <div class="font-semibold text-sm">Grup Tim HCS</div>
+                  <div class="text-xs text-muted">Diskusi seluruh tim</div>
+                </div>
+              </div>
+            </button>
+
+            <div class="font-bold text-xs text-muted mt-3 mb-2" style="text-transform:uppercase;letter-spacing:0.05em;">Pesan Langsung</div>
+            <div class="chat-contact-list">
+              ${users.map(function(u) {
+                const isActive = ChatView.activeTarget === u.user_id;
+                return `
+                  <button type="button" class="chat-contact-btn ${isActive ? 'active' : ''}" onclick="ChatView.selectTarget('${u.user_id}')">
+                    <div class="flex items-center gap-2" style="min-width:0;">
+                      ${UI.renderPixelAvatar(u.character_id, u.work_status, 30)}
+                      <div style="min-width:0;text-align:left;">
+                        <div class="font-semibold text-sm" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${UI.escapeHtml(u.full_name)}</div>
+                        <div class="text-xs text-muted" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${UI.escapeHtml(u.role)}</div>
+                      </div>
+                    </div>
+                  </button>
+                `;
+              }).join('')}
+            </div>
+          </div>
+
+          <div class="card chat-main">
+            <div class="chat-header">
+              <div>
+                <div class="font-bold" style="font-size:15px;">${UI.escapeHtml(targetName)}</div>
+                <div class="text-xs text-muted">${UI.escapeHtml(targetSub)}</div>
+              </div>
+              <button type="button" class="btn btn-ghost btn-sm" onclick="ChatView.loadMessages(true)">↻ Muat Ulang</button>
+            </div>
+
+            <div id="chat-messages-box" class="chat-messages">
+              <div class="text-xs text-muted">Memuat pesan...</div>
+            </div>
+
+            <form class="chat-input-bar" onsubmit="ChatView.send(event)">
+              <input id="chat-input" class="form-control" placeholder="Tulis pesan ke ${UI.escapeHtml(targetName)}..." autocomplete="off" required />
+              <button type="submit" class="btn btn-primary">Kirim</button>
+            </form>
+          </div>
+        </div>
+      `;
+    },
+
+    selectTarget: function(targetId) {
+      this.activeTarget = targetId;
+      this.messages = [];
+      App.renderCurrentPage();
+    },
+
+    loadMessages: async function(scrollBottom) {
+      if (App.currentPage !== 'chat') return;
+      try {
+        const res = await App.runGas('apiListMessages', [App.token, this.activeTarget]);
+        if (res && res.success) {
+          this.messages = res.data || [];
+          this.renderMessages(scrollBottom);
+        }
+      } catch (e) {}
+    },
+
+    renderMessages: function(scrollBottom) {
+      const box = document.getElementById('chat-messages-box');
+      if (!box) return;
+      if (this.messages.length === 0) {
+        box.innerHTML = '<div class="text-sm text-muted" style="margin:auto;text-align:center;">Belum ada pesan. Mulai percakapan sekarang!</div>';
+        return;
+      }
+      box.innerHTML = this.messages.map(function(m) {
+        const isMine = m.sender_id === App.user.user_id;
+        const timeStr = (m.created_at || '').substring(11, 16);
+        return `
+          <div class="chat-bubble-row ${isMine ? 'mine' : ''}">
+            <div class="chat-bubble ${isMine ? 'mine' : ''}">
+              ${!isMine ? `<div class="text-xs font-bold mb-1" style="color:var(--accent);">${UI.escapeHtml(m.sender_name)} <span class="text-muted font-semibold">(${UI.escapeHtml(m.sender_role)})</span></div>` : ''}
+              <div class="text-sm" style="white-space:pre-wrap;word-break:break-word;">${UI.escapeHtml(m.content)}</div>
+              <div class="text-xs mt-1" style="opacity:0.7;text-align:right;">${UI.escapeHtml(timeStr)} WIB</div>
+            </div>
+          </div>
+        `;
+      }).join('');
+      if (scrollBottom) {
+        box.scrollTop = box.scrollHeight;
+      }
+    },
+
+    send: async function(e) {
+      e.preventDefault();
+      const input = document.getElementById('chat-input');
+      const text = (input.value || '').trim();
+      if (!text) return;
+      input.value = '';
+      const res = await App.runGas('apiSendMessage', [App.token, this.activeTarget, text]);
+      if (res && res.success) {
+        this.messages.push(res.data);
+        this.renderMessages(true);
+      } else {
+        UI.toast((res && res.message) || 'Gagal mengirim pesan', 'error');
+      }
+    },
+
+    startPolling: function() {
+      this.stopPolling();
+      this._pollTimer = setInterval(function() {
+        if (App.currentPage === 'chat') {
+          ChatView.loadMessages(false);
+        } else {
+          ChatView.stopPolling();
+        }
+      }, 6000);
+    },
+
+    stopPolling: function() {
+      if (this._pollTimer) {
+        clearInterval(this._pollTimer);
+        this._pollTimer = null;
+      }
+    }
+  };
+</script>

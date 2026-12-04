@@ -1,0 +1,70 @@
+/**
+ * ChatService.gs
+ * Layanan Obrolan Grup Tim dan Pesan Pribadi (Direct Message) antar anggota & leader.
+ */
+
+const ChatService = {
+  listMessages: function(currentUser, targetId) {
+    const messages = DB.readAll('Messages');
+    const users = DB.readAll('Users');
+    const userMap = {};
+    users.forEach(function(u) { userMap[u.user_id] = u; });
+
+    const isTeam = !targetId || targetId === 'TEAM';
+    const filtered = messages.filter(function(m) {
+      if (isTeam) return m.channel === 'TEAM';
+      return m.channel === 'DM' && (
+        (m.sender_id === currentUser.user_id && m.receiver_id === targetId) ||
+        (m.sender_id === targetId && m.receiver_id === currentUser.user_id)
+      );
+    });
+
+    filtered.sort(function(a, b) {
+      return (a.created_at || '').localeCompare(b.created_at || '');
+    });
+
+    return filtered.slice(-100).map(function(m) {
+      const s = userMap[m.sender_id] || {};
+      return Object.assign({}, m, {
+        sender_name: s.full_name || 'Pengguna',
+        sender_role: s.role || '',
+        sender_character: s.character_id || 'char-dev-blue'
+      });
+    });
+  },
+
+  sendMessage: function(currentUser, targetId, content) {
+    const clean = Validator.cleanString(content, 1000);
+    if (!clean) throw new Error('Pesan tidak boleh kosong.');
+
+    const isTeam = !targetId || targetId === 'TEAM';
+    if (!isTeam) {
+      const receiver = DB.findById('Users', targetId);
+      if (!receiver) throw new Error('Penerima pesan tidak ditemukan.');
+    }
+
+    const created = DB.insert('Messages', {
+      sender_id: currentUser.user_id,
+      receiver_id: isTeam ? 'TEAM' : targetId,
+      channel: isTeam ? 'TEAM' : 'DM',
+      content: clean
+    });
+
+    if (!isTeam && targetId !== currentUser.user_id) {
+      NotificationService.notify(
+        targetId,
+        'chat',
+        'Pesan Baru dari ' + currentUser.full_name,
+        clean.length > 80 ? clean.substring(0, 80) + '...' : clean,
+        'Chat',
+        currentUser.user_id
+      );
+    }
+
+    return Object.assign({}, created, {
+      sender_name: currentUser.full_name,
+      sender_role: currentUser.role,
+      sender_character: currentUser.character_id || 'char-dev-blue'
+    });
+  }
+};
