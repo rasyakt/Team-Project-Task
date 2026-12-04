@@ -4,11 +4,27 @@
  */
 
 const DB = {
+  _mem: {},
+  _ss: null,
+  _sheets: {},
+
+  getSpreadsheet: function() {
+    if (!this._ss) {
+      this._ss = getAppSpreadsheet();
+    }
+    return this._ss;
+  },
+
   getCacheKey: function(sheetName) {
     return 'HCS_SHEET_' + sheetName;
   },
 
   invalidateCache: function(sheetName) {
+    if (sheetName) {
+      delete this._mem[sheetName];
+    } else {
+      this._mem = {};
+    }
     try {
       const cache = CacheService.getScriptCache();
       if (sheetName) {
@@ -25,6 +41,7 @@ const DB = {
   },
 
   ensureSheet: function(ss, sheetName) {
+    if (this._sheets[sheetName]) return this._sheets[sheetName];
     let sheet = ss.getSheetByName(sheetName);
     const headers = SHEET_SCHEMAS[sheetName];
     if (!sheet) {
@@ -36,6 +53,7 @@ const DB = {
       sheet.getRange(1, 1, 1, headers.length).setValues([headers]);
       sheet.setFrozenRows(1);
     }
+    this._sheets[sheetName] = sheet;
     return sheet;
   },
 
@@ -58,6 +76,10 @@ const DB = {
     const headers = SHEET_SCHEMAS[sheetName];
     if (!headers) throw new Error('Schema tidak ditemukan untuk sheet: ' + sheetName);
 
+    if (!skipCache && this._mem[sheetName]) {
+      return this._mem[sheetName];
+    }
+
     const cache = CacheService.getScriptCache();
     const cacheKey = this.getCacheKey(sheetName);
 
@@ -65,15 +87,18 @@ const DB = {
       const cached = cache.get(cacheKey);
       if (cached) {
         try {
-          return JSON.parse(cached);
+          const parsed = JSON.parse(cached);
+          this._mem[sheetName] = parsed;
+          return parsed;
         } catch (e) {}
       }
     }
 
-    const ss = getAppSpreadsheet();
+    const ss = this.getSpreadsheet();
     const sheet = this.ensureSheet(ss, sheetName);
     const lastRow = sheet.getLastRow();
     if (lastRow <= 1) {
+      this._mem[sheetName] = [];
       return [];
     }
 
@@ -92,6 +117,7 @@ const DB = {
       return obj[headers[0]] !== '';
     });
 
+    this._mem[sheetName] = rows;
     try {
       const serialized = JSON.stringify(rows);
       if (serialized.length < 95000) {

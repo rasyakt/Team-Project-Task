@@ -175,6 +175,15 @@
       document.getElementById('app-shell').classList.remove('hidden');
       this.syncUserHeader();
       this.syncThemeButton();
+      const cacheKey = 'HCS_BUNDLE_CACHE_' + this.user.user_id;
+      try {
+        const cached = localStorage.getItem(cacheKey);
+        if (cached) {
+          this.bundle = JSON.parse(cached);
+          this.renderNotifications();
+          this.renderCurrentPage();
+        }
+      } catch (e) {}
       if (!this.bundle) {
         document.getElementById('main-content').innerHTML = UI.renderSkeleton();
       }
@@ -202,6 +211,11 @@
       const res = await this.callServerRaw('apiGetDashboardBundle', [this.token]);
       if (res && res.success) {
         this.bundle = res.data;
+        if (this.user) {
+          try {
+            localStorage.setItem('HCS_BUNDLE_CACHE_' + this.user.user_id, JSON.stringify(res.data));
+          } catch (e) {}
+        }
         this.renderNotifications();
         this.renderCurrentPage();
       }
