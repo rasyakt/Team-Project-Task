@@ -6,6 +6,7 @@
   const WorklogsView = {
     filterDate: '',
     activeTab: 'my-worklogs', // my-worklogs | team-review | daily-status
+    visibleCount: 10,
 
     render: function(bundle) {
       const canReview = App.canReviewWorklog();
@@ -126,13 +127,15 @@
           </div>
         `;
       } else {
+        const visibleLogs = filteredLogs.slice(0, this.visibleCount);
+        const hasMore = filteredLogs.length > visibleLogs.length;
         listHtml = `
           <div class="card">
             <div class="card-header">
               <span class="card-title">${this.activeTab === 'my-worklogs' ? 'Riwayat Worklog Saya' : 'Review Worklog Tim'}</span>
-              <input type="date" class="form-control" style="width:170px;" value="${UI.escapeHtml(this.filterDate)}" onchange="WorklogsView.filterDate=this.value;App.renderCurrentPage();" />
+              <input type="date" class="form-control" style="width:170px;" value="${UI.escapeHtml(this.filterDate)}" onchange="WorklogsView.filterDate=this.value;WorklogsView.visibleCount=10;App.renderCurrentPage();" />
             </div>
-            ${filteredLogs.map(function(w) {
+            ${visibleLogs.map(function(w) {
               const showReviewBtns = canReview && w.submission_status !== 'Locked';
               return `
                 <div style="padding:14px;border:1px solid var(--border-color);border-radius:10px;margin-bottom:10px;background:var(--bg-secondary);">
@@ -160,6 +163,7 @@
                 </div>
               `;
             }).join('') || '<div class="text-muted text-sm">Belum ada worklog.</div>'}
+            ${hasMore ? `<button type="button" class="btn btn-ghost btn-sm w-full mt-2" onclick="WorklogsView.visibleCount+=10;App.renderCurrentPage();">Muat Lebih Banyak (${filteredLogs.length - visibleLogs.length} tersisa)</button>` : ''}
           </div>
         `;
       }

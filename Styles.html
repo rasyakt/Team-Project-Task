@@ -1486,4 +1486,33 @@
     body { background: #fff !important; color: #000 !important; }
     .card { box-shadow: none !important; border: 1px solid #ccc !important; background: #fff !important; color: #000 !important; }
   }
+
+  /* Lazy Loading Skeleton & Top Progress Bar */
+  .top-progress-bar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 3px;
+    z-index: 99;
+    background: linear-gradient(90deg, transparent, var(--accent), #60A5FA, transparent);
+    background-size: 50% 100%;
+    animation: topProgress 1s linear infinite;
+  }
+  @keyframes topProgress {
+    0% { background-position: -100% 0; }
+    100% { background-position: 200% 0; }
+  }
+  .skeleton {
+    background: linear-gradient(90deg, rgba(148,163,184,0.12) 25%, rgba(148,163,184,0.22) 50%, rgba(148,163,184,0.12) 75%);
+    background-size: 200% 100%;
+    border-radius: 6px;
+    animation: shimmer 1.3s infinite linear;
+  }
+  @keyframes shimmer {
+    0% { background-position: 200% 0; }
+    100% { background-position: -200% 0; }
+  }
+  .skeleton-line { height: 12px; margin-bottom: 10px; }
+  .skeleton-title { height: 22px; width: 45%; margin-bottom: 14px; }
 </style>

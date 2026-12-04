@@ -23,7 +23,11 @@
         { value: 'Blocker & Issue Report', label: 'Laporan Kendala & Hambatan' }
       ];
 
-      setTimeout(function() { ReportsView.renderCharts(bundle); }, 30);
+      setTimeout(function() {
+        App.ensureChartJs().then(function() {
+          ReportsView.renderCharts(bundle);
+        });
+      }, 30);
 
       return `
         <div class="grid-2 mb-4">

@@ -3,11 +3,13 @@
 <head>
   <meta charset="UTF-8" />
   <title>LEN HCS Project Hub</title>
-  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
   <?!= include('Styles'); ?>
 </head>
 <body>
-  <!-- Global Loading Overlay -->
+  <!-- Slim Top Progress Bar (Lazy / Non-blocking) -->
+  <div id="top-progress-bar" class="top-progress-bar hidden"></div>
+
+  <!-- Global Loading Overlay (Initial Auth Only) -->
   <div id="loading-overlay" class="modal-backdrop hidden" style="z-index:90;">
     <div class="card" style="text-align:center;min-width:220px;">
       <div class="anim-working" style="margin:0 auto 10px;width:44px;height:44px;">

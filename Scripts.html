@@ -22,7 +22,7 @@
       }
       this.syncThemeButton();
       this.startLiveClock();
-      this.setLoading(true, 'Menghubungkan ke LEN HCS Project Hub...');
+      this.setTopLoading(true);
       try {
         const res = await this.runGas('apiGetAuthBootstrap', [this.token]);
         if (res.success && res.data && res.data.authenticated) {
@@ -37,6 +37,7 @@
         UI.toast(err.message || 'Gagal memuat aplikasi', 'error');
         this.showLogin({});
       } finally {
+        this.setTopLoading(false);
         this.setLoading(false);
       }
     },
@@ -51,7 +52,7 @@
     },
 
     callServerRaw: async function(fnName, args) {
-      this.setLoading(true, 'Memproses...');
+      this.setTopLoading(true);
       try {
         const res = await this.runGas(fnName, args);
         if (!res.success) {
@@ -62,7 +63,7 @@
         UI.toast(err.message || 'Gagal menghubungi server', 'error');
         return null;
       } finally {
-        this.setLoading(false);
+        this.setTopLoading(false);
       }
     },
 
@@ -79,6 +80,24 @@
       const el = document.getElementById('loading-overlay');
       if (text) document.getElementById('loading-text').textContent = text;
       el.classList.toggle('hidden', !show);
+    },
+
+    setTopLoading: function(show) {
+      const bar = document.getElementById('top-progress-bar');
+      if (bar) bar.classList.toggle('hidden', !show);
+    },
+
+    ensureChartJs: function() {
+      if (typeof Chart !== 'undefined') return Promise.resolve();
+      if (this._chartPromise) return this._chartPromise;
+      this._chartPromise = new Promise(function(resolve) {
+        const s = document.createElement('script');
+        s.src = 'https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js';
+        s.onload = function() { resolve(); };
+        s.onerror = function() { resolve(); };
+        document.head.appendChild(s);
+      });
+      return this._chartPromise;
     },
 
     showLogin: function(bootstrap) {
@@ -156,6 +175,9 @@
       document.getElementById('app-shell').classList.remove('hidden');
       this.syncUserHeader();
       this.syncThemeButton();
+      if (!this.bundle) {
+        document.getElementById('main-content').innerHTML = UI.renderSkeleton();
+      }
       await this.refreshData();
       this.startTour(false);
     },

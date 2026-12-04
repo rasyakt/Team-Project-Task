@@ -324,6 +324,21 @@
       });
     },
 
+    renderSkeleton: function() {
+      return `
+        <div class="grid-kpi mb-4">
+          ${[1,2,3,4,5].map(function() {
+            return '<div class="card"><div class="skeleton skeleton-line" style="width:55%;"></div><div class="skeleton skeleton-title"></div><div class="skeleton skeleton-line" style="width:70%;"></div></div>';
+          }).join('')}
+        </div>
+        <div class="grid-3">
+          ${[1,2,3].map(function() {
+            return '<div class="card"><div class="skeleton skeleton-title" style="width:60%;"></div><div class="skeleton skeleton-line"></div><div class="skeleton skeleton-line" style="width:85%;"></div><div class="skeleton skeleton-line" style="width:70%;"></div></div>';
+          }).join('')}
+        </div>
+      `;
+    },
+
     toggleActionMenu: function(btn, e) {
       if (e) e.stopPropagation();
       const dropdown = btn.nextElementSibling;
