@@ -21,8 +21,8 @@
           <div class="flex gap-2">
             <select class="form-control" style="width:170px;height:34px;padding:4px 8px;" onchange="IssuesView.filterStatus=this.value;App.renderCurrentPage();">
               <option value="">Semua Status</option>
-              ${['Open','Investigating','In Progress','Resolved','Closed'].map(function(s){
-                return `<option value="${s}" ${IssuesView.filterStatus===s?'selected':''}>${UI.escapeHtml(UI.STATUS_LABELS[s] || s)}</option>`;
+              ${UI.getCategoryItems('issue_statuses').map(function(s){
+                return `<option value="${UI.escapeHtml(s.value)}" ${IssuesView.filterStatus===s.value?'selected':''}>${UI.escapeHtml(s.label)}</option>`;
               }).join('')}
             </select>
             <button class="btn btn-primary btn-sm" onclick="IssuesView.openCreateModal()">+ Laporkan Kendala</button>
@@ -77,7 +77,9 @@
             </div>
           </div>
           <div class="form-group"><label class="form-label">Tingkat Urgensi</label>
-            <select id="is-urg" class="form-control"><option>Medium</option><option>High</option><option>Critical</option><option>Low</option></select>
+            <select id="is-urg" class="form-control">
+              ${UI.getCategoryItems('priorities').map(function(pr){ return `<option value="${UI.escapeHtml(pr.value)}">${UI.escapeHtml(pr.label)}</option>`; }).join('')}
+            </select>
           </div>
           <div class="form-group"><label class="form-label">Deskripsi Kendala</label><textarea id="is-desc" class="form-control" required></textarea></div>
           <button type="submit" class="btn btn-primary w-full">Kirim Laporan Blocker</button>
@@ -107,8 +109,8 @@
           <div class="grid-2">
             <div class="form-group"><label class="form-label">Status Penanganan</label>
               <select id="iu-status" class="form-control">
-                ${['Open','Investigating','In Progress','Resolved','Closed'].map(function(s){
-                  return `<option ${i.status===s?'selected':''}>${s}</option>`;
+                ${UI.getCategoryItems('issue_statuses').map(function(s){
+                  return `<option value="${UI.escapeHtml(s.value)}" ${i.status===s.value?'selected':''}>${UI.escapeHtml(s.label)}</option>`;
                 }).join('')}
               </select>
             </div>

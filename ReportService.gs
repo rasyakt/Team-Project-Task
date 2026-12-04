@@ -71,6 +71,7 @@ const ReportService = {
 
     return {
       today: today,
+      categories: getCategories(),
       kpis: {
         totalProjects: projects.length,
         activeProjects: activeProjects.length,

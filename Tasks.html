@@ -50,16 +50,17 @@
     },
 
     renderKanban: function(tasks) {
-      const cols = ['Backlog', 'To Do', 'In Progress', 'In Review', 'Blocked', 'Done'];
-      return `<div class="kanban-board">` + cols.map(function(status) {
+      const cols = UI.getCategoryItems('task_statuses').filter(function(s) { return s.value !== 'Cancelled'; });
+      return `<div class="kanban-board">` + cols.map(function(col) {
+        const status = col.value;
         const colTasks = tasks.filter(function(t) { return t.status === status; });
         return `
           <div class="kanban-col"
                ondragover="event.preventDefault();this.classList.add('drag-over');"
                ondragleave="this.classList.remove('drag-over');"
-               ondrop="TasksView.handleDrop(event, '${status}', this)">
+               ondrop="TasksView.handleDrop(event, '${UI.escapeHtml(status)}', this)">
             <div class="flex justify-between items-center mb-1">
-              <span class="font-bold text-sm">${UI.escapeHtml(UI.STATUS_LABELS[status] || status)}</span>
+              <span class="font-bold text-sm">${UI.escapeHtml(col.label)}</span>
               <span class="badge badge-gray">${colTasks.length}</span>
             </div>
             ${colTasks.map(function(t) {
@@ -178,7 +179,9 @@
               </select>
             </div>
             <div class="form-group"><label class="form-label">Prioritas</label>
-              <select id="t-prio" class="form-control"><option>Medium</option><option>High</option><option>Critical</option><option>Low</option></select>
+              <select id="t-prio" class="form-control">
+                ${UI.getCategoryItems('priorities').map(function(p){ return `<option value="${UI.escapeHtml(p.value)}">${UI.escapeHtml(p.label)}</option>`; }).join('')}
+              </select>
             </div>
           </div>
           <div class="grid-2">
@@ -223,8 +226,8 @@
           <div class="grid-2">
             <div class="form-group"><label class="form-label">Status</label>
               <select id="td-status" class="form-control" ${canEdit ? '' : 'disabled'}>
-                ${['Backlog','To Do','In Progress','In Review','Blocked','Done','Cancelled'].map(function(s){
-                  return `<option ${statusVal===s?'selected':''}>${s}</option>`;
+                ${UI.getCategoryItems('task_statuses').map(function(s){
+                  return `<option value="${UI.escapeHtml(s.value)}" ${statusVal===s.value?'selected':''}>${UI.escapeHtml(s.label)}</option>`;
                 }).join('')}
               </select>
             </div>

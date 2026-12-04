@@ -5,19 +5,23 @@
    */
   const TeamView = {
     viewMode: 'office', // office | table
-    ROOMS: ['Development Room', 'Project Room', 'Meeting Room', 'Testing Room', 'Break Area'],
-    ROOM_LABELS: {
-      'Development Room': 'Ruang Pengembangan',
-      'Project Room': 'Ruang Proyek',
-      'Meeting Room': 'Ruang Rapat',
-      'Testing Room': 'Ruang Pengujian',
-      'Break Area': 'Area Istirahat'
+
+    getRooms: function() {
+      const items = UI.getCategoryItems('rooms');
+      return items.length > 0 ? items : [
+        { value: 'Development Room', label: 'Ruang Pengembangan' },
+        { value: 'Project Room', label: 'Ruang Proyek' },
+        { value: 'Meeting Room', label: 'Ruang Rapat' },
+        { value: 'Testing Room', label: 'Ruang Pengujian' },
+        { value: 'Break Area', label: 'Area Istirahat' }
+      ];
     },
 
     render: function(bundle) {
       const team = bundle.teamSnapshot || [];
-      const me = team.filter(function(m) { return m.user_id === App.user.user_id; })[0];
-      const currentRoomLabel = this.ROOM_LABELS[App.user.current_room || 'Development Room'] || (App.user.current_room || 'Ruang Pengembangan');
+      const rooms = this.getRooms();
+      const workStatuses = UI.getCategoryItems('work_statuses');
+      const currentRoomLabel = UI.getCategoryLabel('rooms', App.user.current_room || rooms[0].value);
 
       const statusBar = `
         <div class="card mb-4">
@@ -31,13 +35,13 @@
             </div>
             <div class="flex items-center gap-2" style="flex-wrap:wrap;">
               <select id="my-work-status" class="form-control" style="width:180px;">
-                ${['Online / Available', 'Working', 'In Meeting', 'On Break', 'Blocked', 'Completed'].map(function(s) {
-                  return `<option value="${s}" ${App.user.work_status === s ? 'selected' : ''}>${UI.escapeHtml(UI.STATUS_LABELS[s] || s)}</option>`;
+                ${workStatuses.map(function(s) {
+                  return `<option value="${UI.escapeHtml(s.value)}" ${App.user.work_status === s.value ? 'selected' : ''}>${UI.escapeHtml(s.label)}</option>`;
                 }).join('')}
               </select>
               <select id="my-room" class="form-control" style="width:190px;">
-                ${this.ROOMS.map(function(r) {
-                  return `<option value="${r}" ${App.user.current_room === r ? 'selected' : ''}>${UI.escapeHtml(TeamView.ROOM_LABELS[r] || r)}</option>`;
+                ${rooms.map(function(r) {
+                  return `<option value="${UI.escapeHtml(r.value)}" ${App.user.current_room === r.value ? 'selected' : ''}>${UI.escapeHtml(r.label)}</option>`;
                 }).join('')}
               </select>
               <button class="btn btn-primary btn-sm" onclick="TeamView.updateMyPresence()">Perbarui Status</button>
@@ -58,15 +62,16 @@
 
       let body = '';
       if (this.viewMode === 'office') {
-        body = `<div class="virtual-office-grid">` + this.ROOMS.map(function(room) {
+        body = `<div class="virtual-office-grid">` + rooms.map(function(roomObj) {
+          const room = roomObj.value;
           const occupants = team.filter(function(m) { return (m.current_room || 'Development Room') === room; });
           return `
             <div class="office-room"
                  ondragover="event.preventDefault();this.classList.add('drag-over');"
                  ondragleave="this.classList.remove('drag-over');"
-                 ondrop="TeamView.handleRoomDrop(event, '${room}', this)">
+                 ondrop="TeamView.handleRoomDrop(event, '${UI.escapeHtml(room)}', this)">
               <div class="office-room-title">
-                <span>${UI.escapeHtml(TeamView.ROOM_LABELS[room] || room)}</span>
+                <span>${UI.escapeHtml(roomObj.label)}</span>
                 <span class="badge badge-blue">${occupants.length}</span>
               </div>
               <div class="office-avatars">
@@ -153,7 +158,7 @@
       }
       await App.callServer('apiUpdateUser', [App.token, userId, {
         current_room: targetRoom
-      }], member.full_name + ' pindah ke ' + (this.ROOM_LABELS[targetRoom] || targetRoom));
+      }], member.full_name + ' pindah ke ' + UI.getCategoryLabel('rooms', targetRoom));
       if (userId === App.user.user_id) {
         App.user.current_room = targetRoom;
       }

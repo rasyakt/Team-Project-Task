@@ -209,10 +209,14 @@
           </div>
           <div class="grid-2">
             <div class="form-group"><label class="form-label">Prioritas</label>
-              <select id="p-prio" class="form-control"><option>Medium</option><option>High</option><option>Critical</option><option>Low</option></select>
+              <select id="p-prio" class="form-control">
+                ${UI.getCategoryItems('priorities').map(function(pr){ return `<option value="${UI.escapeHtml(pr.value)}">${UI.escapeHtml(pr.label)}</option>`; }).join('')}
+              </select>
             </div>
             <div class="form-group"><label class="form-label">Status</label>
-              <select id="p-status" class="form-control"><option>Active</option><option>Planning</option><option>On Hold</option></select>
+              <select id="p-status" class="form-control">
+                ${UI.getCategoryItems('project_statuses').map(function(st){ return `<option value="${UI.escapeHtml(st.value)}" ${st.value==='Active'?'selected':''}>${UI.escapeHtml(st.label)}</option>`; }).join('')}
+              </select>
             </div>
           </div>
           <div class="form-group"><label class="form-label">Deskripsi</label><textarea id="p-desc" class="form-control"></textarea></div>
@@ -245,8 +249,8 @@
           <div class="grid-2">
             <div class="form-group"><label class="form-label">Status</label>
               <select id="pe-status" class="form-control">
-                ${['Planning','Active','On Hold','Completed','Cancelled'].map(function(s){
-                  return `<option ${p.status===s?'selected':''}>${s}</option>`;
+                ${UI.getCategoryItems('project_statuses').map(function(s){
+                  return `<option value="${UI.escapeHtml(s.value)}" ${p.status===s.value?'selected':''}>${UI.escapeHtml(s.label)}</option>`;
                 }).join('')}
               </select>
             </div>

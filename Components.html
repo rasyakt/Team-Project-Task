@@ -131,6 +131,34 @@
       'Low': 'Rendah'
     },
 
+    getCategoryItems: function(key) {
+      const cats = (typeof App !== 'undefined' && App.bundle && App.bundle.categories) ? App.bundle.categories : null;
+      if (cats && Array.isArray(cats[key]) && cats[key].length > 0) return cats[key];
+      return [];
+    },
+
+    getCategoryLabel: function(key, val) {
+      const items = this.getCategoryItems(key);
+      for (let i = 0; i < items.length; i++) {
+        if (items[i].value === val) return items[i].label;
+      }
+      return this.STATUS_LABELS[val] || this.PRIORITY_LABELS[val] || val;
+    },
+
+    findDynamicLabel: function(val) {
+      const cats = (typeof App !== 'undefined' && App.bundle && App.bundle.categories) ? App.bundle.categories : null;
+      if (cats) {
+        const keys = Object.keys(cats);
+        for (let k = 0; k < keys.length; k++) {
+          const arr = cats[keys[k]] || [];
+          for (let i = 0; i < arr.length; i++) {
+            if (arr[i].value === val) return arr[i].label;
+          }
+        }
+      }
+      return null;
+    },
+
     statusBadge: function(status) {
       const map = {
         'Done': 'badge-green',
@@ -161,7 +189,7 @@
         'Online / Available': 'badge-green'
       };
       const cls = map[status] || 'badge-gray';
-      const label = this.STATUS_LABELS[status] || status;
+      const label = this.findDynamicLabel(status) || this.STATUS_LABELS[status] || status;
       return `<span class="badge ${cls}">${this.escapeHtml(label)}</span>`;
     },
 
@@ -172,7 +200,7 @@
         'Medium': 'badge-blue',
         'Low': 'badge-gray'
       };
-      const label = this.PRIORITY_LABELS[priority] || priority;
+      const label = this.findDynamicLabel(priority) || this.PRIORITY_LABELS[priority] || priority;
       return `<span class="badge ${map[priority] || 'badge-gray'}">${this.escapeHtml(label)}</span>`;
     },
 

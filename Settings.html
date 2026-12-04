@@ -6,10 +6,25 @@
   const SettingsView = {
     auditLogs: null,
     dbInfo: null,
+    activeCatKey: 'rooms',
+    draftCategories: null,
+
+    CAT_GROUPS: [
+      { key: 'rooms', label: 'Ruangan Kantor Virtual' },
+      { key: 'task_statuses', label: 'Status Tugas' },
+      { key: 'project_statuses', label: 'Status Proyek' },
+      { key: 'priorities', label: 'Prioritas' },
+      { key: 'work_statuses', label: 'Status Kerja Tim' },
+      { key: 'issue_statuses', label: 'Status Kendala' },
+      { key: 'roles', label: 'Peran Pengguna (Role)' }
+    ],
 
     render: function(bundle) {
       const isAdmin = App.user.role === 'Admin';
       const users = bundle.users || [];
+      if (isAdmin && !this.draftCategories && bundle.categories) {
+        this.draftCategories = JSON.parse(JSON.stringify(bundle.categories));
+      }
       const chars = [
         { id: 'char-dev-blue', label: 'Byte (Blue)' },
         { id: 'char-lead-purple', label: 'Nova (Purple)' },
@@ -116,6 +131,43 @@
               </table>
             </div>
           </div>
+
+          <div class="card mb-4">
+            <div class="card-header" style="flex-wrap:wrap;gap:10px;">
+              <div>
+                <span class="card-title">Kelola Kategori Dinamis</span>
+                <div class="text-xs text-muted">Ubah label, tambah, atau hapus kategori sistem secara langsung</div>
+              </div>
+              <button class="btn btn-primary btn-sm" onclick="SettingsView.saveCategories()">Simpan Perubahan Kategori</button>
+            </div>
+            <div class="tabs">
+              ${this.CAT_GROUPS.map(function(g) {
+                return `<button class="tab-btn ${SettingsView.activeCatKey===g.key?'active':''}" onclick="SettingsView.activeCatKey='${g.key}';App.renderCurrentPage();">${g.label}</button>`;
+              }).join('')}
+            </div>
+            <div class="flex gap-2 mb-3">
+              <input id="new-cat-label" class="form-control" placeholder="Tambah item kategori baru..." style="max-width:300px;" />
+              <button type="button" class="btn btn-ghost btn-sm" onclick="SettingsView.addCategoryItem()">+ Tambah</button>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Label Tampilan</th><th>Nilai Sistem</th><th>Aksi</th></tr></thead>
+                <tbody>
+                  ${((this.draftCategories && this.draftCategories[this.activeCatKey]) || []).map(function(item, idx) {
+                    return `<tr>
+                      <td>
+                        <input class="form-control" style="height:32px;" value="${UI.escapeHtml(item.label)}" onchange="SettingsView.updateCategoryLabel(${idx}, this.value)" />
+                      </td>
+                      <td><span class="badge badge-gray">${UI.escapeHtml(item.value)}</span></td>
+                      <td>
+                        <button type="button" class="btn btn-danger btn-sm" onclick="SettingsView.removeCategoryItem(${idx})">Hapus</button>
+                      </td>
+                    </tr>`;
+                  }).join('')}
+                </tbody>
+              </table>
+            </div>
+          </div>
         ` : ''}
 
         <div id="audit-logs-box" class="card ${this.auditLogs ? '' : 'hidden'}">
@@ -160,7 +212,9 @@
           <div class="grid-2">
             <div class="form-group"><label class="form-label">Role</label>
               <select id="nu-role" class="form-control">
-                <option>Member</option><option>PKL</option><option>KP</option><option>MagangHub</option><option>Team Leader</option><option>Manager</option><option>Admin</option>
+                ${UI.getCategoryItems('roles').map(function(r){
+                  return `<option value="${UI.escapeHtml(r.value)}">${UI.escapeHtml(r.label)}</option>`;
+                }).join('')}
               </select>
             </div>
             <div class="form-group"><label class="form-label">Posisi / Jabatan</label><input id="nu-pos" class="form-control" value="Software Engineer" /></div>
@@ -198,8 +252,8 @@
           <div class="grid-2">
             <div class="form-group"><label class="form-label">Role</label>
               <select id="eu-role" class="form-control">
-                ${['Member','PKL','KP','MagangHub','Team Leader','Manager','Admin'].map(function(r){
-                  return `<option ${u.role===r?'selected':''}>${r}</option>`;
+                ${UI.getCategoryItems('roles').map(function(r){
+                  return `<option value="${UI.escapeHtml(r.value)}" ${u.role===r.value?'selected':''}>${UI.escapeHtml(r.label)}</option>`;
                 }).join('')}
               </select>
             </div>
@@ -253,6 +307,47 @@
       if (res && res.success) {
         this.dbInfo = res.data;
         App.renderCurrentPage();
+      }
+    },
+
+    addCategoryItem: function() {
+      const input = document.getElementById('new-cat-label');
+      const val = (input.value || '').trim();
+      if (!val) return;
+      if (!this.draftCategories) this.draftCategories = JSON.parse(JSON.stringify(App.bundle.categories || {}));
+      const arr = this.draftCategories[this.activeCatKey] || [];
+      if (arr.some(function(x) { return x.value.toLowerCase() === val.toLowerCase(); })) {
+        UI.toast('Kategori sudah ada.', 'error');
+        return;
+      }
+      arr.push({ value: val, label: val });
+      this.draftCategories[this.activeCatKey] = arr;
+      input.value = '';
+      App.renderCurrentPage();
+    },
+
+    updateCategoryLabel: function(idx, newLabel) {
+      if (!this.draftCategories) return;
+      const arr = this.draftCategories[this.activeCatKey] || [];
+      if (arr[idx]) arr[idx].label = (newLabel || '').trim() || arr[idx].value;
+    },
+
+    removeCategoryItem: function(idx) {
+      if (!this.draftCategories) return;
+      const arr = this.draftCategories[this.activeCatKey] || [];
+      if (arr.length <= 1) {
+        UI.toast('Minimal harus tersisa 1 item kategori.', 'error');
+        return;
+      }
+      arr.splice(idx, 1);
+      App.renderCurrentPage();
+    },
+
+    saveCategories: async function() {
+      if (!this.draftCategories) return;
+      const res = await App.callServer('apiSaveCategories', [App.token, this.draftCategories], 'Kategori sistem berhasil disimpan!');
+      if (res && res.success) {
+        this.draftCategories = JSON.parse(JSON.stringify(res.data));
       }
     }
   };

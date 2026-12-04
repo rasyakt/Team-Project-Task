@@ -235,6 +235,13 @@ function apiGetDatabaseInfo(token) {
   });
 }
 
+function apiSaveCategories(token, categories) {
+  return withErrorHandling(function() {
+    const user = AuthService.requireAuth(token);
+    return saveCategories(user, categories);
+  });
+}
+
 function triggerDailyWorklogReminders() {
   return NotificationService.sendDailyWorklogReminders();
 }

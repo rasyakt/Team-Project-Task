@@ -190,3 +190,117 @@ function makeResponse(success, message, data) {
     data: data !== undefined ? data : null
   };
 }
+
+const DEFAULT_CATEGORIES = {
+  roles: [
+    { value: 'Member', label: 'Member' },
+    { value: 'PKL', label: 'PKL' },
+    { value: 'KP', label: 'KP' },
+    { value: 'MagangHub', label: 'MagangHub' },
+    { value: 'Team Leader', label: 'Team Leader (PM)' },
+    { value: 'Manager', label: 'Manager' },
+    { value: 'Admin', label: 'Admin' }
+  ],
+  project_statuses: [
+    { value: 'Planning', label: 'Perencanaan' },
+    { value: 'Active', label: 'Aktif' },
+    { value: 'On Hold', label: 'Ditunda' },
+    { value: 'Completed', label: 'Selesai' },
+    { value: 'Cancelled', label: 'Dibatalkan' }
+  ],
+  task_statuses: [
+    { value: 'Backlog', label: 'Antrean' },
+    { value: 'To Do', label: 'Belum Mulai' },
+    { value: 'In Progress', label: 'Sedang Dikerjakan' },
+    { value: 'In Review', label: 'Sedang Ditinjau' },
+    { value: 'Blocked', label: 'Terhambat' },
+    { value: 'Done', label: 'Selesai' },
+    { value: 'Cancelled', label: 'Dibatalkan' }
+  ],
+  priorities: [
+    { value: 'Critical', label: 'Sangat Penting' },
+    { value: 'High', label: 'Tinggi' },
+    { value: 'Medium', label: 'Sedang' },
+    { value: 'Low', label: 'Rendah' }
+  ],
+  work_statuses: [
+    { value: 'Online / Available', label: 'Siap / Tersedia' },
+    { value: 'Working', label: 'Sedang Bekerja' },
+    { value: 'In Meeting', label: 'Sedang Rapat' },
+    { value: 'On Break', label: 'Sedang Istirahat' },
+    { value: 'Blocked', label: 'Terhambat' },
+    { value: 'Completed', label: 'Selesai' }
+  ],
+  rooms: [
+    { value: 'Development Room', label: 'Ruang Pengembangan' },
+    { value: 'Project Room', label: 'Ruang Proyek' },
+    { value: 'Meeting Room', label: 'Ruang Rapat' },
+    { value: 'Testing Room', label: 'Ruang Pengujian' },
+    { value: 'Break Area', label: 'Area Istirahat' }
+  ],
+  issue_statuses: [
+    { value: 'Open', label: 'Terbuka' },
+    { value: 'Investigating', label: 'Sedang Dicek' },
+    { value: 'In Progress', label: 'Sedang Ditangani' },
+    { value: 'Resolved', label: 'Teratasi' },
+    { value: 'Closed', label: 'Ditutup' }
+  ]
+};
+
+function getCategories() {
+  const result = JSON.parse(JSON.stringify(DEFAULT_CATEGORIES));
+  try {
+    const settings = DB.readAll('Settings');
+    const found = settings.filter(function(s) { return s.setting_key === 'app_categories'; })[0];
+    if (found && found.setting_value) {
+      const parsed = JSON.parse(found.setting_value);
+      Object.keys(DEFAULT_CATEGORIES).forEach(function(key) {
+        if (Array.isArray(parsed[key]) && parsed[key].length > 0) {
+          result[key] = parsed[key].map(function(item) {
+            if (typeof item === 'string') return { value: item, label: item };
+            return { value: String(item.value || item.label || ''), label: String(item.label || item.value || '') };
+          }).filter(function(item) { return item.value !== ''; });
+        }
+      });
+    }
+  } catch (e) {}
+  return result;
+}
+
+function getCategoryValues(key) {
+  const cats = getCategories();
+  return (cats[key] || []).map(function(item) { return item.value; });
+}
+
+function saveCategories(currentUser, payload) {
+  if (!PermissionService.isAdmin(currentUser)) {
+    throw new Error('Hanya Administrator yang dapat mengubah kategori sistem.');
+  }
+  const current = getCategories();
+  Object.keys(DEFAULT_CATEGORIES).forEach(function(key) {
+    if (Array.isArray(payload[key]) && payload[key].length > 0) {
+      const cleaned = payload[key]
+        .map(function(item) {
+          const val = Validator.cleanString(item && (item.value || item.label || item), 80);
+          const lbl = Validator.cleanString(item && (item.label || item.value || item), 80);
+          return { value: val, label: lbl || val };
+        })
+        .filter(function(item) { return item.value !== ''; });
+      if (cleaned.length > 0) current[key] = cleaned;
+    }
+  });
+
+  const serialized = JSON.stringify(current);
+  const existing = DB.readAll('Settings').filter(function(s) { return s.setting_key === 'app_categories'; })[0];
+  if (existing) {
+    DB.updateById('Settings', 'app_categories', { setting_value: serialized });
+  } else {
+    DB.insert('Settings', {
+      setting_key: 'app_categories',
+      setting_value: serialized,
+      description: 'Kategori dinamis yang dikelola Administrator'
+    });
+  }
+  AuditService.log(currentUser, 'UPDATE', 'Categories', 'app_categories', { keys: Object.keys(payload || {}) });
+  return current;
+}

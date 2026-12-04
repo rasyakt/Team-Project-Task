@@ -30,7 +30,7 @@ const UserService = {
 
     if (!fullName) throw new Error('Nama lengkap wajib diisi.');
     if (!Validator.isValidEmail(email)) throw new Error('Format email tidak valid.');
-    if (Object.values(ROLES).indexOf(role) === -1) throw new Error('Role tidak valid.');
+    if (getCategoryValues('roles').indexOf(role) === -1) throw new Error('Role tidak valid.');
 
     const existing = DB.readAll('Users').filter(function(u) {
       return u.email.toLowerCase() === email;
@@ -75,7 +75,7 @@ const UserService = {
     if (payload.position !== undefined) updates.position = Validator.cleanString(payload.position, 100);
     if (payload.avatar_url !== undefined) updates.avatar_url = Validator.cleanString(payload.avatar_url, 300);
     if (payload.character_id !== undefined) updates.character_id = Validator.cleanString(payload.character_id, 60);
-    if (payload.work_status !== undefined && WORK_STATUSES.indexOf(payload.work_status) !== -1) {
+    if (payload.work_status !== undefined && getCategoryValues('work_statuses').indexOf(payload.work_status) !== -1) {
       updates.work_status = payload.work_status;
     }
     if (payload.current_room !== undefined) {
@@ -92,7 +92,7 @@ const UserService = {
         if (dup.length > 0) throw new Error('Email sudah digunakan pengguna lain.');
         updates.email = cleanEmail;
       }
-      if (payload.role !== undefined && Object.values(ROLES).indexOf(payload.role) !== -1) {
+      if (payload.role !== undefined && getCategoryValues('roles').indexOf(payload.role) !== -1) {
         updates.role = payload.role;
       }
       if (payload.team_id !== undefined) updates.team_id = Validator.cleanString(payload.team_id);

@@ -44,10 +44,10 @@ const Validator = {
     if (!isUpdate && !this.cleanString(payload.project_name)) {
       return 'Nama project wajib diisi.';
     }
-    if (payload.status && PROJECT_STATUSES.indexOf(payload.status) === -1) {
+    if (payload.status && getCategoryValues('project_statuses').indexOf(payload.status) === -1) {
       return 'Status project tidak valid.';
     }
-    if (payload.priority && TASK_PRIORITIES.indexOf(payload.priority) === -1) {
+    if (payload.priority && getCategoryValues('priorities').indexOf(payload.priority) === -1) {
       return 'Prioritas project tidak valid.';
     }
     return null;
@@ -59,10 +59,10 @@ const Validator = {
       if (!this.cleanString(payload.title)) return 'Judul task wajib diisi.';
       if (!this.cleanString(payload.assignee_id)) return 'Task wajib memiliki penanggung jawab (assignee).';
     }
-    if (payload.status && TASK_STATUSES.indexOf(payload.status) === -1) {
+    if (payload.status && getCategoryValues('task_statuses').indexOf(payload.status) === -1) {
       return 'Status task tidak valid.';
     }
-    if (payload.priority && TASK_PRIORITIES.indexOf(payload.priority) === -1) {
+    if (payload.priority && getCategoryValues('priorities').indexOf(payload.priority) === -1) {
       return 'Prioritas task tidak valid.';
     }
     if (payload.status === 'Done' && !this.cleanString(payload.work_result)) {
@@ -96,10 +96,10 @@ const Validator = {
       if (!this.cleanString(payload.description)) return 'Deskripsi kendala wajib diisi.';
       if (!this.cleanString(payload.project_id)) return 'Project terkait wajib dipilih.';
     }
-    if (payload.urgency && ISSUE_URGENCIES.indexOf(payload.urgency) === -1) {
+    if (payload.urgency && getCategoryValues('priorities').indexOf(payload.urgency) === -1) {
       return 'Tingkat urgensi tidak valid.';
     }
-    if (payload.status && ISSUE_STATUSES.indexOf(payload.status) === -1) {
+    if (payload.status && getCategoryValues('issue_statuses').indexOf(payload.status) === -1) {
       return 'Status penanganan kendala tidak valid.';
     }
     return null;
