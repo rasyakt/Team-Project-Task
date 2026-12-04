@@ -34,7 +34,38 @@
     line-height: 1.5;
     font-size: 14px;
     overflow-x: hidden;
+    transition: background-color 0.2s ease, color 0.2s ease;
   }
+
+  body.light-mode {
+    --bg-main: #F1F5F9;
+    --bg-secondary: #FFFFFF;
+    --bg-card: #FFFFFF;
+    --bg-card-hover: #F8FAFC;
+    --border-color: rgba(15, 23, 42, 0.12);
+    --text-primary: #0F172A;
+    --text-secondary: #475569;
+    --shadow-card: 0 4px 16px rgba(15, 23, 42, 0.06);
+  }
+  body.light-mode .topbar { background: rgba(255, 255, 255, 0.92); }
+  body.light-mode .nav-item:hover { background: rgba(15, 23, 42, 0.05); }
+  body.light-mode .nav-item.active { background: rgba(59, 130, 246, 0.12); color: #2563EB; }
+  body.light-mode .btn-ghost:hover { background: rgba(15, 23, 42, 0.05); }
+  body.light-mode tr:hover td { background: rgba(15, 23, 42, 0.02); }
+  body.light-mode .office-room {
+    background: linear-gradient(180deg, #E2E8F0 0%, #F8FAFC 100%);
+    border-color: #CBD5E1;
+  }
+  body.light-mode .office-room-title { color: #1D4ED8; }
+  body.light-mode .pixel-agent-tile { background: rgba(255, 255, 255, 0.92); }
+  body.light-mode .badge-blue { color: #1D4ED8; }
+  body.light-mode .badge-green { color: #15803D; }
+  body.light-mode .badge-amber { color: #B45309; }
+  body.light-mode .badge-red { color: #B91C1C; }
+  body.light-mode .badge-purple { color: #6D28D9; }
+  body.light-mode .badge-gray { color: #475569; }
+  body.light-mode ::-webkit-scrollbar-thumb { background: #CBD5E1; }
+  body.light-mode ::-webkit-scrollbar-thumb:hover { background: #94A3B8; }
 
   body.reduced-motion *,
   body.reduced-motion *::before,
