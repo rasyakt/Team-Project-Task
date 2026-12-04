@@ -254,10 +254,66 @@
     },
 
     handleGlobalSearch: function(val) {
-      this.searchQuery = val || '';
+      this.searchQuery = (val || '').trim();
       if (['projects', 'my-tasks'].indexOf(this.currentPage) !== -1) {
         this.renderCurrentPage();
       }
+      const box = document.getElementById('global-search-results');
+      if (!box) return;
+      if (!this.searchQuery || !this.bundle) {
+        box.classList.add('hidden');
+        box.innerHTML = '';
+        return;
+      }
+      const q = this.searchQuery.toLowerCase();
+      const projs = (this.bundle.projects || []).filter(function(p) {
+        return (p.project_name + ' ' + p.project_code).toLowerCase().indexOf(q) !== -1;
+      }).slice(0, 4);
+      const tasks = (this.bundle.tasks || []).filter(function(t) {
+        return (t.title + ' ' + t.project_name + ' ' + t.assignee_name).toLowerCase().indexOf(q) !== -1;
+      }).slice(0, 5);
+      const users = (this.bundle.users || []).filter(function(u) {
+        return u.account_status === 'Active' && (u.full_name + ' ' + u.role + ' ' + u.position).toLowerCase().indexOf(q) !== -1;
+      }).slice(0, 4);
+
+      let html = '';
+      if (projs.length > 0) {
+        html += '<div class="search-group-label">Proyek</div>' + projs.map(function(p) {
+          return `<button type="button" class="search-result-item" onclick="App.closeSearch();App.openProjectDetail('${p.project_id}')">
+            <span class="text-sm font-semibold" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${UI.escapeHtml(p.project_name)}</span>
+            ${UI.statusBadge(p.status)}
+          </button>`;
+        }).join('');
+      }
+      if (tasks.length > 0) {
+        html += '<div class="search-group-label">Tugas</div>' + tasks.map(function(t) {
+          return `<button type="button" class="search-result-item" onclick="App.closeSearch();TasksView.openDetailModal('${t.task_id}')">
+            <div style="min-width:0;">
+              <div class="text-sm font-semibold" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${UI.escapeHtml(t.title)}</div>
+              <div class="text-xs text-muted">${UI.escapeHtml(t.project_name)}</div>
+            </div>
+            ${UI.statusBadge(t.status)}
+          </button>`;
+        }).join('');
+      }
+      if (users.length > 0) {
+        html += '<div class="search-group-label">Anggota Tim</div>' + users.map(function(u) {
+          return `<button type="button" class="search-result-item" onclick="App.closeSearch();TeamView.openMemberDetail('${u.user_id}')">
+            <span class="text-sm font-semibold">${UI.escapeHtml(u.full_name)}</span>
+            <span class="badge badge-blue">${UI.escapeHtml(u.role)}</span>
+          </button>`;
+        }).join('');
+      }
+      if (!html) {
+        html = '<div class="text-xs text-muted" style="padding:10px;">Tidak ditemukan hasil untuk "' + UI.escapeHtml(this.searchQuery) + '".</div>';
+      }
+      box.innerHTML = html;
+      box.classList.remove('hidden');
+    },
+
+    closeSearch: function() {
+      const box = document.getElementById('global-search-results');
+      if (box) box.classList.add('hidden');
     },
 
     toggleSidebar: function(open) {

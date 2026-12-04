@@ -623,5 +623,6 @@
   document.addEventListener('click', function() {
     UI.closeAllActionMenus();
     UI.closeDatePicker();
+    if (typeof App !== 'undefined' && App.closeSearch) App.closeSearch();
   });
 </script>

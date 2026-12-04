@@ -610,6 +610,45 @@
     color: var(--text-secondary);
     pointer-events: none;
   }
+  .topbar-search-results {
+    position: absolute;
+    top: calc(100% + 6px);
+    left: 0;
+    width: 330px;
+    max-height: 380px;
+    overflow-y: auto;
+    background: var(--bg-secondary);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-card);
+    padding: 6px;
+    z-index: 75;
+  }
+  .search-group-label {
+    font-size: 10.5px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--text-secondary);
+    padding: 6px 8px 3px;
+  }
+  .search-result-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    width: 100%;
+    padding: 7px 9px;
+    border: none;
+    background: transparent;
+    color: var(--text-primary);
+    border-radius: 6px;
+    cursor: pointer;
+    text-align: left;
+  }
+  .search-result-item:hover {
+    background: var(--bg-card-hover);
+  }
   .topbar-clock {
     font-size: 12px;
     font-weight: 500;
