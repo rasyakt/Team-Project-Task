@@ -27,19 +27,15 @@
 
   <!-- Login Screen -->
   <div id="login-screen" class="login-screen hidden">
-    <div class="login-partner-logos"><?!= include('PartnerLogos'); ?></div>
     <div class="login-card">
       <!-- Kiri: Branding & Ilustrasi Workspace -->
       <div class="login-hero">
-        <div class="flex items-center gap-3">
-          <div class="brand-logo brand-logo-lg"><?!= include('Logo'); ?></div>
-          <div>
-            <h1 style="font-size:20px;font-weight:800;color:#F8FAFC;">LEN HCS Project Hub</h1>
-            <div class="text-xs" style="color:#94A3B8;">One Team. One Workspace. Every Progress Matters.</div>
-          </div>
+        <div class="login-hero-badge">
+          <div class="brand-logo"><?!= include('Logo'); ?></div>
         </div>
 
-        <div class="login-hero-illustration">
+        <div class="login-hero-content">
+          <div class="login-hero-illustration">
           <svg viewBox="0 0 320 160" width="100%" height="150" aria-hidden="true">
             <!-- Latar Grid Workspace -->
             <rect x="8" y="8" width="304" height="144" rx="12" fill="#131B2E" stroke="rgba(148,163,184,0.2)"/>
@@ -89,19 +85,22 @@
             <span class="badge badge-purple">Papan Tugas</span>
             <span class="badge badge-green">Laporan Harian</span>
           </div>
+          </div>
+
+          <h1 class="login-hero-title">LEN HCS<br/>Project Hub</h1>
+          <p class="login-hero-desc">One Team. One Workspace.<br/><em>Every Progress Matters.</em></p>
         </div>
 
-        <div class="text-xs" style="color:#94A3B8;">
-          Divisi Human Capital Services (HCS) — PT Len Industri (Persero)
-        </div>
+        <div class="login-hero-footer">Human Capital Services &bull; PT Len Industri (Persero)</div>
       </div>
 
       <!-- Kanan: Form Login & Tombol Lihat Akun -->
       <div class="login-form-pane">
-        <div class="flex justify-between items-center mb-4">
+        <div class="login-partner-logos"><?!= include('PartnerLogos'); ?></div>
+        <div class="flex justify-between items-start mb-4">
           <div>
-            <h2 style="font-size:18px;font-weight:800;">Masuk ke Workspace</h2>
-            <div class="text-xs text-muted">Gunakan email perusahaan yang terdaftar</div>
+            <h2 class="login-form-title">Masuk ke Workspace</h2>
+            <div class="login-form-subtitle">Silakan masuk untuk mengakses dashboard Tim Project.</div>
           </div>
           <button type="button" id="login-theme-btn" class="btn btn-ghost btn-sm" onclick="App.toggleTheme()" title="Ganti Tema (Light / Dark)"></button>
         </div>
@@ -109,9 +108,12 @@
         <form id="login-form" onsubmit="App.handleLoginSubmit(event)">
           <div class="form-group">
             <label class="form-label">Email Perusahaan</label>
-            <input type="email" id="login-email" class="form-control" placeholder="nama@len.co.id" required />
+            <div class="login-input-wrap">
+              <svg class="ui-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
+              <input type="email" id="login-email" class="form-control" placeholder="nama@len.co.id" required />
+            </div>
           </div>
-          <button type="submit" class="btn btn-primary w-full">Masuk ke Workspace</button>
+          <button type="submit" class="btn btn-primary w-full login-submit-btn">Masuk ke Workspace</button>
         </form>
 
         <div id="demo-accounts-box" class="mt-4 hidden">
@@ -120,11 +122,13 @@
             <span>Lihat Daftar Akun (<span id="demo-accounts-count">0</span>)</span>
           </button>
         </div>
+
+        <div class="login-form-footer">
+          &copy; 2026 LEN HCS Project Hub &mdash; Divisi Human Capital Services<br/>
+          PT Len Industri (Persero)
+        </div>
       </div>
     </div>
-    <footer class="login-copyright">
-      &copy; 2026 LEN HCS Project Hub &mdash; Divisi Human Capital Services (HCS), PT Len Industri (Persero)
-    </footer>
   </div>
 
   <!-- Main App Shell -->

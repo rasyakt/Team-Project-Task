@@ -6,6 +6,7 @@
   const ProjectsView = {
     selectedProjectId: null,
     activeTab: 'overview',
+    statusFilter: '',
 
     render: function(bundle) {
       if (this.selectedProjectId) {
@@ -19,11 +20,12 @@
       const canManage = App.canManageProjects();
       const projects = bundle.projects || [];
       const q = (App.searchQuery || '').toLowerCase();
-      const filtered = q
-        ? projects.filter(function(p) {
-            return (p.project_name + ' ' + p.project_code).toLowerCase().indexOf(q) !== -1;
-          })
-        : projects;
+      const statusFilter = this.statusFilter;
+      const filtered = projects.filter(function(p) {
+        if (statusFilter && p.status !== statusFilter) return false;
+        if (!q) return true;
+        return (p.project_name + ' ' + p.project_code).toLowerCase().indexOf(q) !== -1;
+      });
 
       const cards = filtered.length === 0
         ? '<div class="card text-muted">Belum ada project yang sesuai.</div>'
@@ -33,7 +35,10 @@
                 <div>
                   <div class="flex justify-between items-center mb-2">
                     <span class="badge badge-blue">${UI.escapeHtml(p.project_code)}</span>
-                    ${UI.statusBadge(p.status)}
+                    <div class="flex items-center gap-2">
+                      ${UI.statusBadge(p.status)}
+                      ${canManage ? UI.actionMenu(`<button class="action-menu-item" onclick="UI.closeAllActionMenus();ProjectsView.openEditModal('${p.project_id}')">${UI.icon('edit', 14)} Edit Proyek</button>`) : ''}
+                    </div>
                   </div>
                   <h4 class="font-bold" style="font-size:15px;">${UI.escapeHtml(p.project_name)}</h4>
                   <p class="text-xs text-muted mt-2">${UI.escapeHtml(p.description || '-')}</p>
@@ -62,7 +67,15 @@
             <h3 style="font-size:18px;font-weight:800;">Daftar Proyek</h3>
             <div class="text-xs text-muted">Kelola proyek, tahapan kerja, anggota, dan target penyelesaian.</div>
           </div>
-          ${canManage ? `<button class="btn btn-primary btn-sm" onclick="ProjectsView.openCreateModal()">+ Buat Proyek</button>` : ''}
+          <div class="flex items-center gap-2">
+            <select id="proj-status-filter" class="form-control" style="width:170px;" onchange="ProjectsView.setStatusFilter(this.value)">
+              <option value="">Semua Status</option>
+              ${UI.getCategoryItems('project_statuses').map(function(st){
+                return `<option value="${UI.escapeHtml(st.value)}" ${statusFilter===st.value?'selected':''}>${UI.escapeHtml(st.label)}</option>`;
+              }).join('')}
+            </select>
+            ${canManage ? `<button class="btn btn-primary btn-sm" onclick="ProjectsView.openCreateModal()">+ Buat Proyek</button>` : ''}
+          </div>
         </div>
         ${cards}
       `;
@@ -191,6 +204,11 @@
       `;
     },
 
+    setStatusFilter: function(value) {
+      this.statusFilter = value || '';
+      App.renderCurrentPage();
+    },
+
     openCreateModal: function() {
       const users = (App.bundle.users || []).filter(function(u) { return u.account_status === 'Active'; });
       const userOpts = users.map(function(u) {
@@ -243,10 +261,29 @@
     openEditModal: function(projectId) {
       const p = App.bundle.projects.filter(function(x) { return x.project_id === projectId; })[0];
       if (!p) return;
+      const users = (App.bundle.users || []).filter(function(u) { return u.account_status === 'Active'; });
+      const userOpts = users.map(function(u) {
+        return `<option value="${u.user_id}" ${p.manager_id === u.user_id ? 'selected' : ''}>${UI.escapeHtml(u.full_name)} (${UI.escapeHtml(u.role)})</option>`;
+      }).join('');
       UI.openModal('Edit Project', `
         <form onsubmit="ProjectsView.submitEdit(event, '${projectId}')">
           <div class="form-group"><label class="form-label">Nama Project</label><input id="pe-name" class="form-control" value="${UI.escapeHtml(p.project_name)}" required /></div>
           <div class="grid-2">
+            <div class="form-group"><label class="form-label">Kode Project</label><input id="pe-code" class="form-control" value="${UI.escapeHtml(p.project_code)}" placeholder="HCS-003" /></div>
+            <div class="form-group"><label class="form-label">Manajer Project</label><select id="pe-pm" class="form-control">${userOpts}</select></div>
+          </div>
+          <div class="grid-2">
+            <div class="form-group"><label class="form-label">Tanggal Mulai</label><input id="pe-start" type="date" class="form-control" value="${UI.escapeHtml(p.start_date || '')}" /></div>
+            <div class="form-group"><label class="form-label">Target Selesai</label><input id="pe-due" type="date" class="form-control" value="${UI.escapeHtml(p.due_date || '')}" /></div>
+          </div>
+          <div class="grid-2">
+            <div class="form-group"><label class="form-label">Prioritas</label>
+              <select id="pe-prio" class="form-control">
+                ${UI.getCategoryItems('priorities').map(function(pr){
+                  return `<option value="${UI.escapeHtml(pr.value)}" ${p.priority===pr.value?'selected':''}>${UI.escapeHtml(pr.label)}</option>`;
+                }).join('')}
+              </select>
+            </div>
             <div class="form-group"><label class="form-label">Status</label>
               <select id="pe-status" class="form-control">
                 ${UI.getCategoryItems('project_statuses').map(function(s){
@@ -254,7 +291,6 @@
                 }).join('')}
               </select>
             </div>
-            <div class="form-group"><label class="form-label">Target Selesai</label><input id="pe-due" type="date" class="form-control" value="${UI.escapeHtml(p.due_date)}" /></div>
           </div>
           <div class="form-group"><label class="form-label">Deskripsi</label><textarea id="pe-desc" class="form-control">${UI.escapeHtml(p.description)}</textarea></div>
           <button type="submit" class="btn btn-primary w-full">Perbarui Project</button>
@@ -266,8 +302,12 @@
       e.preventDefault();
       await App.callServer('apiUpdateProject', [App.token, projectId, {
         project_name: document.getElementById('pe-name').value,
-        status: document.getElementById('pe-status').value,
+        project_code: document.getElementById('pe-code').value,
+        manager_id: document.getElementById('pe-pm').value,
+        start_date: document.getElementById('pe-start').value,
         due_date: document.getElementById('pe-due').value,
+        priority: document.getElementById('pe-prio').value,
+        status: document.getElementById('pe-status').value,
         description: document.getElementById('pe-desc').value
       }], 'Project diperbarui.');
       UI.closeModal();

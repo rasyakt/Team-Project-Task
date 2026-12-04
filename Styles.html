@@ -298,59 +298,187 @@
 
   /* Login Page */
   .login-screen {
+    position: relative;
     min-height: 100vh;
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    padding: 20px;
+    padding: 32px 20px;
+    overflow: hidden;
     background: radial-gradient(circle at top right, rgba(59, 130, 246, 0.14), transparent 45%),
                 radial-gradient(circle at bottom left, rgba(139, 92, 246, 0.12), transparent 45%),
                 var(--bg-main);
   }
+  .login-screen::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background-image: radial-gradient(circle, transparent 0 27px, rgba(59, 130, 246, 0.10) 28px, rgba(59, 130, 246, 0.10) 29px, transparent 30px);
+    background-size: 76px 76px;
+    pointer-events: none;
+  }
+  body.light-mode .login-screen::before {
+    background-image: radial-gradient(circle, transparent 0 27px, rgba(15, 23, 42, 0.07) 28px, rgba(15, 23, 42, 0.07) 29px, transparent 30px);
+  }
   .login-copyright {
+    position: relative;
+    z-index: 1;
     margin-top: 16px;
     font-size: 12px;
-    color: var(--text-muted);
+    color: var(--text-secondary);
     text-align: center;
   }
   .login-card {
+    position: relative;
+    z-index: 1;
     width: 100%;
-    max-width: 920px;
+    max-width: 1040px;
+    min-height: 600px;
     background: var(--bg-secondary);
     border: 1px solid var(--border-color);
-    border-radius: var(--radius-lg);
+    border-radius: 26px;
     overflow: hidden;
     display: grid;
-    grid-template-columns: 1.05fr 1fr;
-    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
+    grid-template-columns: 1.02fr 1fr;
+    box-shadow: 0 32px 80px rgba(0, 0, 0, 0.45);
   }
   .login-hero {
-    background: linear-gradient(145deg, #0F172A 0%, #1E293B 100%);
+    position: relative;
+    background:
+      radial-gradient(circle at 20% 12%, rgba(96, 165, 250, 0.24), transparent 46%),
+      linear-gradient(160deg, #1D4ED8 0%, #172554 48%, #0F172A 100%);
     color: #F8FAFC;
-    padding: 32px;
+    padding: 34px 36px 30px;
     display: flex;
     flex-direction: column;
     justify-content: space-between;
-    gap: 20px;
-    position: relative;
+    gap: 22px;
+    overflow: hidden;
+  }
+  .login-hero::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background-image: radial-gradient(circle, transparent 0 25px, rgba(248, 250, 252, 0.10) 26px, rgba(248, 250, 252, 0.10) 27px, transparent 28px);
+    background-size: 72px 72px;
+    opacity: 0.55;
+    pointer-events: none;
+  }
+  .login-hero > * { position: relative; z-index: 1; }
+  .login-hero-badge {
+    width: 64px;
+    height: 64px;
+    border-radius: 18px;
+    background: rgba(248, 250, 252, 0.12);
+    border: 1px solid rgba(248, 250, 252, 0.26);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 6px;
+    box-shadow: 0 10px 26px rgba(15, 23, 42, 0.35);
+  }
+  .login-hero-badge .brand-logo {
+    width: 100%;
+    height: 100%;
+    border: none;
+    box-shadow: none;
+  }
+  .login-hero-content {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .login-hero-title {
+    font-size: clamp(28px, 3.2vw, 40px);
+    line-height: 1.08;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    margin: 2px 0 0;
+  }
+  .login-hero-desc {
+    font-size: 14.5px;
+    line-height: 1.55;
+    color: rgba(226, 232, 240, 0.9);
+    font-style: italic;
+    max-width: 310px;
+    margin: 0;
+  }
+  .login-hero-footer {
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: rgba(191, 219, 254, 0.78);
+    border-top: 1px solid rgba(248, 250, 252, 0.16);
+    padding-top: 14px;
   }
   .login-hero-illustration {
-    background: rgba(15, 23, 42, 0.55);
-    border: 1px solid rgba(148, 163, 184, 0.18);
+    background: rgba(15, 23, 42, 0.45);
+    border: 1px solid rgba(148, 163, 184, 0.22);
     border-radius: var(--radius-md);
-    padding: 18px;
+    padding: 16px;
     display: flex;
     flex-direction: column;
     align-items: center;
     gap: 12px;
   }
   .login-form-pane {
-    padding: 34px 32px;
+    padding: 32px 36px;
     display: flex;
     flex-direction: column;
     justify-content: center;
     position: relative;
+    background: var(--bg-secondary);
+  }
+  .login-form-pane .login-partner-logos {
+    position: static;
+    margin-bottom: 26px;
+  }
+  .login-form-pane .login-partner-logos .partner-logos-pill {
+    padding: 6px 12px;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.12);
+  }
+  .login-form-title {
+    font-size: 26px;
+    font-weight: 800;
+    letter-spacing: -0.01em;
+    line-height: 1.15;
+  }
+  .login-form-subtitle {
+    font-size: 13px;
+    color: var(--text-secondary);
+    margin-top: 4px;
+  }
+  .login-form-pane .form-group { margin-bottom: 18px; }
+  .login-form-pane .form-label { margin-bottom: 7px; }
+  .login-input-wrap { position: relative; }
+  .login-input-wrap .ui-icon {
+    position: absolute;
+    left: 14px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--text-secondary);
+    pointer-events: none;
+  }
+  .login-input-wrap .form-control {
+    padding: 12px 14px 12px 42px;
+    border-radius: 12px;
+  }
+  .login-submit-btn {
+    border-radius: 999px;
+    padding: 12px 18px;
+    font-weight: 700;
+  }
+  .login-form-pane #demo-accounts-box .btn { border-radius: 999px; }
+  .login-form-footer {
+    margin-top: 22px;
+    padding-top: 16px;
+    border-top: 1px solid var(--border-color);
+    font-size: 11px;
+    line-height: 1.6;
+    color: var(--text-secondary);
+    text-align: center;
   }
   .demo-accounts-grid {
     display: grid;
@@ -379,8 +507,9 @@
     background: var(--bg-card-hover);
   }
   @media (max-width: 780px) {
-    .login-card { grid-template-columns: 1fr; max-width: 480px; }
+    .login-card { grid-template-columns: 1fr; max-width: 480px; min-height: 0; }
     .login-hero { padding: 24px; }
+    .login-hero-illustration { display: none; }
     .login-form-pane { padding: 24px; }
     .demo-accounts-grid { grid-template-columns: 1fr; }
   }
@@ -474,10 +603,9 @@
     position: relative;
   }
   .login-partner-logos {
-    position: absolute;
-    top: 18px;
-    right: 22px;
-    z-index: 5;
+    position: static;
+    display: flex;
+    justify-content: flex-start;
   }
   .topbar-partner-logos .partner-logos-pill {
     padding: 5px 13px;
