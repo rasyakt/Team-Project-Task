@@ -14,6 +14,10 @@
       if (localStorage.getItem('HCS_REDUCED_MOTION') === 'true') {
         document.body.classList.add('reduced-motion');
       }
+      if (localStorage.getItem('HCS_THEME') === 'light') {
+        document.body.classList.add('light-mode');
+      }
+      this.syncThemeButton();
       this.setLoading(true, 'Menghubungkan ke LEN HCS Project Hub...');
       try {
         const res = await this.runGas('apiGetAuthBootstrap', [this.token]);
@@ -236,6 +240,23 @@
       const active = document.body.classList.toggle('reduced-motion');
       localStorage.setItem('HCS_REDUCED_MOTION', active ? 'true' : 'false');
       this.renderCurrentPage();
+    },
+
+    toggleTheme: function() {
+      const isLight = document.body.classList.toggle('light-mode');
+      localStorage.setItem('HCS_THEME', isLight ? 'light' : 'dark');
+      this.syncThemeButton();
+      if (this.currentPage === 'settings' || this.currentPage === 'reports') {
+        this.renderCurrentPage();
+      }
+    },
+
+    syncThemeButton: function() {
+      const btn = document.getElementById('theme-toggle-btn');
+      if (!btn) return;
+      const isLight = document.body.classList.contains('light-mode');
+      btn.innerHTML = isLight ? UI.icon('moon', 15) : UI.icon('sun', 15);
+      btn.title = isLight ? 'Ganti ke Dark Mode' : 'Ganti ke Light Mode';
     },
 
     canManageProjects: function() {

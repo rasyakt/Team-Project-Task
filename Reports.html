@@ -146,6 +146,11 @@
       const tCanvas = document.getElementById('chart-tasks');
       if (!pCanvas || !tCanvas) return;
 
+      const isLight = document.body.classList.contains('light-mode');
+      const tickColor = isLight ? '#475569' : '#94A3B8';
+      const legendColor = isLight ? '#334155' : '#CBD5E1';
+      const gridColor = isLight ? 'rgba(15,23,42,0.08)' : 'rgba(148,163,184,0.1)';
+
       const projects = bundle.projects || [];
       this.charts.push(new Chart(pCanvas, {
         type: 'bar',
@@ -161,8 +166,8 @@
         options: {
           plugins: { legend: { display: false } },
           scales: {
-            y: { beginAtZero: true, max: 100, ticks: { color: '#94A3B8' }, grid: { color: 'rgba(148,163,184,0.1)' } },
-            x: { ticks: { color: '#94A3B8' }, grid: { display: false } }
+            y: { beginAtZero: true, max: 100, ticks: { color: tickColor }, grid: { color: gridColor } },
+            x: { ticks: { color: tickColor }, grid: { display: false } }
           }
         }
       }));
@@ -180,7 +185,7 @@
           }]
         },
         options: {
-          plugins: { legend: { position: 'bottom', labels: { color: '#CBD5E1' } } }
+          plugins: { legend: { position: 'bottom', labels: { color: legendColor } } }
         }
       }));
     }
