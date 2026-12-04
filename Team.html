@@ -61,21 +61,29 @@
         body = `<div class="virtual-office-grid">` + this.ROOMS.map(function(room) {
           const occupants = team.filter(function(m) { return (m.current_room || 'Development Room') === room; });
           return `
-            <div class="office-room">
+            <div class="office-room"
+                 ondragover="event.preventDefault();this.classList.add('drag-over');"
+                 ondragleave="this.classList.remove('drag-over');"
+                 ondrop="TeamView.handleRoomDrop(event, '${room}', this)">
               <div class="office-room-title">
                 <span>${UI.escapeHtml(TeamView.ROOM_LABELS[room] || room)}</span>
                 <span class="badge badge-blue">${occupants.length}</span>
               </div>
               <div class="office-avatars">
                 ${occupants.map(function(m) {
+                  const isSelf = m.user_id === App.user.user_id;
+                  const canDrag = isSelf || App.user.role === 'Admin';
                   return `
-                    <div class="pixel-agent-tile" onclick="TeamView.openMemberDetail('${m.user_id}')">
+                    <div class="pixel-agent-tile ${isSelf ? 'is-self' : ''} ${canDrag ? 'is-draggable' : ''}"
+                         ${canDrag ? `draggable="true" ondragstart="TeamView.handleDragStart(event, '${m.user_id}')" title="Seret ke ruangan lain atau klik untuk detail"` : `title="Klik untuk detail"`}
+                         onclick="TeamView.openMemberDetail('${m.user_id}')">
+                      ${isSelf ? '<span class="self-badge">Anda</span>' : ''}
                       ${UI.renderPixelAvatar(m.character_id, m.work_status, 48)}
                       <div class="font-semibold text-xs" style="text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;">${UI.escapeHtml(m.full_name)}</div>
                       ${UI.statusBadge(m.work_status)}
                     </div>
                   `;
-                }).join('') || '<div class="text-xs text-muted">Ruangan kosong</div>'}
+                }).join('') || '<div class="text-xs text-muted">Seret karakter ke sini</div>'}
               </div>
             </div>
           `;
@@ -95,7 +103,7 @@
                         <div class="flex items-center gap-2">
                           ${UI.renderPixelAvatar(m.character_id, m.work_status, 30)}
                           <div>
-                            <div class="font-semibold">${UI.escapeHtml(m.full_name)}</div>
+                            <div class="font-semibold">${UI.escapeHtml(m.full_name)} ${m.user_id === App.user.user_id ? '<span class="badge badge-blue" style="margin-left:4px;">Anda</span>' : ''}</div>
                             <div class="text-xs text-muted">${UI.escapeHtml(m.role)}</div>
                           </div>
                         </div>
@@ -126,6 +134,29 @@
       }], 'Status kerja & ruangan diperbarui!');
       App.user.work_status = work_status;
       App.user.current_room = current_room;
+    },
+
+    handleDragStart: function(e, userId) {
+      e.dataTransfer.setData('text/plain', userId);
+    },
+
+    handleRoomDrop: async function(e, targetRoom, roomEl) {
+      e.preventDefault();
+      roomEl.classList.remove('drag-over');
+      const userId = e.dataTransfer.getData('text/plain');
+      if (!userId) return;
+      const member = (App.bundle.teamSnapshot || []).filter(function(m) { return m.user_id === userId; })[0];
+      if (!member || member.current_room === targetRoom) return;
+      if (userId !== App.user.user_id && App.user.role !== 'Admin') {
+        UI.toast('Anda hanya dapat memindahkan karakter Anda sendiri.', 'error');
+        return;
+      }
+      await App.callServer('apiUpdateUser', [App.token, userId, {
+        current_room: targetRoom
+      }], member.full_name + ' pindah ke ' + (this.ROOM_LABELS[targetRoom] || targetRoom));
+      if (userId === App.user.user_id) {
+        App.user.current_room = targetRoom;
+      }
     },
 
     openMemberDetail: function(userId) {

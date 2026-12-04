@@ -576,6 +576,7 @@
     gap: 12px;
   }
   .pixel-agent-tile {
+    position: relative;
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -588,9 +589,35 @@
     width: 112px;
     transition: all 0.16s ease;
   }
+  .pixel-agent-tile.is-self {
+    border: 2px solid var(--accent);
+    box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.16);
+  }
+  .self-badge {
+    position: absolute;
+    top: 5px;
+    right: 5px;
+    background: var(--accent);
+    color: #fff;
+    font-size: 9.5px;
+    font-weight: 700;
+    padding: 1px 6px;
+    border-radius: 99px;
+    line-height: 1.3;
+  }
   .pixel-agent-tile:hover {
     border-color: var(--accent);
     transform: translateY(-2px);
+  }
+  .pixel-agent-tile.is-draggable {
+    cursor: grab;
+  }
+  .pixel-agent-tile.is-draggable:active {
+    cursor: grabbing;
+  }
+  .office-room.drag-over {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.22);
   }
 
   /* Pixel Sprite Animations */
