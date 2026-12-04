@@ -28,31 +28,97 @@
   <!-- Login Screen -->
   <div id="login-screen" class="login-screen hidden">
     <div class="login-card">
-      <div class="flex items-center gap-3 mb-4">
-        <div class="brand-logo brand-logo-lg"><?!= include('Logo'); ?></div>
-        <div>
-          <h1 style="font-size:19px;font-weight:800;">LEN HCS Project Hub</h1>
-          <div class="text-xs text-muted">One Team. One Workspace. Every Progress Matters.</div>
+      <!-- Kiri: Branding & Ilustrasi Workspace -->
+      <div class="login-hero">
+        <div class="flex items-center gap-3">
+          <div class="brand-logo brand-logo-lg"><?!= include('Logo'); ?></div>
+          <div>
+            <h1 style="font-size:20px;font-weight:800;color:#F8FAFC;">LEN HCS Project Hub</h1>
+            <div class="text-xs" style="color:#94A3B8;">One Team. One Workspace. Every Progress Matters.</div>
+          </div>
+        </div>
+
+        <div class="login-hero-illustration">
+          <svg viewBox="0 0 320 160" width="100%" height="150" aria-hidden="true">
+            <!-- Latar Grid Workspace -->
+            <rect x="8" y="8" width="304" height="144" rx="12" fill="#131B2E" stroke="rgba(148,163,184,0.2)"/>
+            <!-- Kartu Progress Mini -->
+            <rect x="24" y="22" width="128" height="54" rx="8" fill="#1E293B" stroke="rgba(59,130,246,0.35)"/>
+            <rect x="34" y="32" width="60" height="7" rx="3" fill="#60A5FA"/>
+            <rect x="34" y="45" width="96" height="5" rx="2" fill="#334155"/>
+            <rect x="34" y="56" width="106" height="8" rx="4" fill="#0F172A"/>
+            <rect x="34" y="56" width="76" height="8" rx="4" fill="#22C55E"/>
+            <!-- Kartu Task Mini -->
+            <rect x="168" y="22" width="128" height="54" rx="8" fill="#1E293B" stroke="rgba(139,92,246,0.35)"/>
+            <circle cx="184" cy="38" r="6" fill="#8B5CF6"/>
+            <rect x="196" y="34" width="72" height="7" rx="3" fill="#CBD5E1"/>
+            <rect x="178" y="52" width="44" height="12" rx="6" fill="rgba(59,130,246,0.25)"/>
+            <rect x="228" y="52" width="54" height="12" rx="6" fill="rgba(34,197,94,0.25)"/>
+            <!-- 3 Karakter Pixel Tim -->
+            <g transform="translate(52, 92)">
+              <rect x="8" y="0" width="20" height="6" fill="#312E81"/>
+              <rect x="8" y="6" width="20" height="14" fill="#FDE68A"/>
+              <rect x="12" y="10" width="4" height="4" fill="#0F172A"/>
+              <rect x="20" y="10" width="4" height="4" fill="#0F172A"/>
+              <rect x="4" y="20" width="28" height="18" fill="#8B5CF6"/>
+              <rect x="10" y="26" width="16" height="9" fill="#0F172A"/>
+              <rect x="12" y="28" width="12" height="4" fill="#38BDF8"/>
+            </g>
+            <g transform="translate(142, 92)">
+              <rect x="8" y="0" width="20" height="6" fill="#1E293B"/>
+              <rect x="8" y="6" width="20" height="14" fill="#FDE68A"/>
+              <rect x="12" y="10" width="4" height="4" fill="#0F172A"/>
+              <rect x="20" y="10" width="4" height="4" fill="#0F172A"/>
+              <rect x="4" y="20" width="28" height="18" fill="#3B82F6"/>
+              <rect x="10" y="26" width="16" height="9" fill="#0F172A"/>
+              <rect x="12" y="28" width="12" height="4" fill="#4ADE80"/>
+            </g>
+            <g transform="translate(232, 92)">
+              <rect x="8" y="0" width="20" height="6" fill="#064E3B"/>
+              <rect x="8" y="6" width="20" height="14" fill="#FDE68A"/>
+              <rect x="12" y="10" width="4" height="4" fill="#0F172A"/>
+              <rect x="20" y="10" width="4" height="4" fill="#0F172A"/>
+              <rect x="4" y="20" width="28" height="18" fill="#22C55E"/>
+              <rect x="10" y="26" width="16" height="9" fill="#0F172A"/>
+              <rect x="12" y="28" width="12" height="4" fill="#FBBF24"/>
+            </g>
+          </svg>
+          <div class="flex gap-2" style="flex-wrap:wrap;justify-content:center;">
+            <span class="badge badge-blue">Project Tracking</span>
+            <span class="badge badge-purple">Kanban &amp; Tasks</span>
+            <span class="badge badge-green">Daily Worklog</span>
+          </div>
+        </div>
+
+        <div class="text-xs" style="color:#94A3B8;">
+          Divisi Human Capital Services (HCS) — PT Len Industri (Persero)
         </div>
       </div>
 
-      <p class="text-sm text-muted mb-4">
-        Masuk menggunakan email Google Workspace perusahaan atau akun internal divisi Human Capital Services (HCS) PT Len Industri.
-      </p>
-
-      <form id="login-form" onsubmit="App.handleLoginSubmit(event)">
-        <div class="form-group">
-          <label class="form-label">Email Perusahaan</label>
-          <input type="email" id="login-email" class="form-control" placeholder="nama@len.co.id" required />
+      <!-- Kanan: Form Login & Tombol Lihat Akun -->
+      <div class="login-form-pane">
+        <div class="flex justify-between items-center mb-4">
+          <div>
+            <h2 style="font-size:18px;font-weight:800;">Masuk ke Workspace</h2>
+            <div class="text-xs text-muted">Gunakan email perusahaan yang terdaftar</div>
+          </div>
+          <button type="button" id="login-theme-btn" class="btn btn-ghost btn-sm" onclick="App.toggleTheme()" title="Ganti Tema (Light / Dark)"></button>
         </div>
-        <button type="submit" class="btn btn-primary w-full">Masuk ke Workspace</button>
-      </form>
 
-      <div id="demo-accounts-box" class="mt-4 hidden">
-        <div class="text-xs text-muted font-semibold mb-2" style="text-transform:uppercase;letter-spacing:0.05em;">
-          Akses Cepat Akun Demo (Multi-Role)
+        <form id="login-form" onsubmit="App.handleLoginSubmit(event)">
+          <div class="form-group">
+            <label class="form-label">Email Perusahaan</label>
+            <input type="email" id="login-email" class="form-control" placeholder="nama@len.co.id" required />
+          </div>
+          <button type="submit" class="btn btn-primary w-full">Masuk ke Workspace</button>
+        </form>
+
+        <div id="demo-accounts-box" class="mt-4 hidden">
+          <button type="button" class="btn btn-ghost w-full" onclick="App.openAccountsModal()">
+            <svg class="ui-icon" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+            <span>Lihat Daftar Akun (<span id="demo-accounts-count">0</span>)</span>
+          </button>
         </div>
-        <div id="demo-accounts-list"></div>
       </div>
     </div>
   </div>

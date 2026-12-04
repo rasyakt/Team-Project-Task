@@ -254,38 +254,80 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    padding: 24px;
+    padding: 20px;
     background: radial-gradient(circle at top right, rgba(59, 130, 246, 0.14), transparent 45%),
                 radial-gradient(circle at bottom left, rgba(139, 92, 246, 0.12), transparent 45%),
                 var(--bg-main);
   }
   .login-card {
     width: 100%;
-    max-width: 480px;
+    max-width: 920px;
     background: var(--bg-secondary);
     border: 1px solid var(--border-color);
     border-radius: var(--radius-lg);
-    padding: 28px;
-    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.5);
+    overflow: hidden;
+    display: grid;
+    grid-template-columns: 1.05fr 1fr;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
+  }
+  .login-hero {
+    background: linear-gradient(145deg, #0F172A 0%, #1E293B 100%);
+    color: #F8FAFC;
+    padding: 32px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 20px;
+    position: relative;
+  }
+  .login-hero-illustration {
+    background: rgba(15, 23, 42, 0.55);
+    border: 1px solid rgba(148, 163, 184, 0.18);
+    border-radius: var(--radius-md);
+    padding: 18px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+  }
+  .login-form-pane {
+    padding: 34px 32px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    position: relative;
+  }
+  .demo-accounts-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    max-height: 62vh;
+    overflow-y: auto;
   }
   .demo-account-btn {
     width: 100%;
     display: flex;
     align-items: center;
     justify-content: space-between;
+    gap: 8px;
     padding: 10px 12px;
     background: var(--bg-card);
     border: 1px solid var(--border-color);
     border-radius: var(--radius-sm);
     color: var(--text-primary);
     cursor: pointer;
-    margin-bottom: 8px;
     transition: all 0.15s ease;
     text-align: left;
   }
   .demo-account-btn:hover {
     border-color: var(--accent);
     background: var(--bg-card-hover);
+  }
+  @media (max-width: 780px) {
+    .login-card { grid-template-columns: 1fr; max-width: 480px; }
+    .login-hero { padding: 24px; }
+    .login-form-pane { padding: 24px; }
+    .demo-accounts-grid { grid-template-columns: 1fr; }
   }
 
   /* App Shell */

@@ -80,33 +80,46 @@
     showLogin: function(bootstrap) {
       document.getElementById('app-shell').classList.add('hidden');
       document.getElementById('login-screen').classList.remove('hidden');
+      this.syncThemeButton();
 
       if (bootstrap.googleEmail) {
         document.getElementById('login-email').value = bootstrap.googleEmail;
       }
 
       const demoBox = document.getElementById('demo-accounts-box');
-      const demoList = document.getElementById('demo-accounts-list');
       const accounts = bootstrap.demoAccounts || [];
+      this.demoAccounts = accounts;
       if (accounts.length > 0) {
         demoBox.classList.remove('hidden');
-        demoList.innerHTML = accounts.map(function(acc) {
-          return `
-            <button type="button" class="demo-account-btn" onclick="App.quickLogin('${UI.escapeHtml(acc.email)}')">
-              <div class="flex items-center gap-2">
-                ${UI.renderPixelAvatar(acc.character_id, 'Online / Available', 32)}
-                <div>
-                  <div class="font-semibold text-sm">${UI.escapeHtml(acc.full_name)}</div>
-                  <div class="text-xs text-muted">${UI.escapeHtml(acc.email)}</div>
-                </div>
-              </div>
-              <span class="badge badge-blue">${UI.escapeHtml(acc.role)}</span>
-            </button>
-          `;
-        }).join('');
+        const countEl = document.getElementById('demo-accounts-count');
+        if (countEl) countEl.textContent = accounts.length;
       } else {
         demoBox.classList.add('hidden');
       }
+    },
+
+    openAccountsModal: function() {
+      const accounts = this.demoAccounts || [];
+      const html = `
+        <div class="text-xs text-muted mb-3">Klik salah satu akun di bawah ini untuk langsung masuk ke workspace:</div>
+        <div class="demo-accounts-grid">
+          ${accounts.map(function(acc) {
+            return `
+              <button type="button" class="demo-account-btn" onclick="UI.closeModal();App.quickLogin('${UI.escapeHtml(acc.email)}')">
+                <div class="flex items-center gap-2" style="min-width:0;">
+                  ${UI.renderPixelAvatar(acc.character_id, 'Online / Available', 32)}
+                  <div style="min-width:0;">
+                    <div class="font-semibold text-sm" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${UI.escapeHtml(acc.full_name)}</div>
+                    <div class="text-xs text-muted" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${UI.escapeHtml(acc.email)}</div>
+                  </div>
+                </div>
+                <span class="badge badge-blue">${UI.escapeHtml(acc.role)}</span>
+              </button>
+            `;
+          }).join('')}
+        </div>
+      `;
+      UI.openModal('Daftar Akun Workspace', html);
     },
 
     handleLoginSubmit: async function(e) {
@@ -253,11 +266,16 @@
     },
 
     syncThemeButton: function() {
-      const btn = document.getElementById('theme-toggle-btn');
-      if (!btn) return;
       const isLight = document.body.classList.contains('light-mode');
-      btn.innerHTML = isLight ? UI.icon('moon', 15) : UI.icon('sun', 15);
-      btn.title = isLight ? 'Ganti ke Dark Mode' : 'Ganti ke Light Mode';
+      const iconHtml = isLight ? UI.icon('moon', 15) : UI.icon('sun', 15);
+      const titleText = isLight ? 'Ganti ke Dark Mode' : 'Ganti ke Light Mode';
+      ['theme-toggle-btn', 'login-theme-btn'].forEach(function(id) {
+        const btn = document.getElementById(id);
+        if (btn) {
+          btn.innerHTML = iconHtml;
+          btn.title = titleText;
+        }
+      });
     },
 
     canManageProjects: function() {
