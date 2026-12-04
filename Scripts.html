@@ -18,6 +18,7 @@
         document.body.classList.add('light-mode');
       }
       this.syncThemeButton();
+      this.startLiveClock();
       this.setLoading(true, 'Menghubungkan ke LEN HCS Project Hub...');
       try {
         const res = await this.runGas('apiGetAuthBootstrap', [this.token]);
@@ -176,10 +177,34 @@
       const res = await this.callServerRaw('apiGetDashboardBundle', [this.token]);
       if (res && res.success) {
         this.bundle = res.data;
-        document.getElementById('topbar-date').textContent = res.data.today + ' WIB';
         this.renderNotifications();
         this.renderCurrentPage();
       }
+    },
+
+    startLiveClock: function() {
+      const updateClock = function() {
+        const el = document.getElementById('topbar-date');
+        if (!el) return;
+        const now = new Date();
+        const datePart = new Intl.DateTimeFormat('id-ID', {
+          timeZone: 'Asia/Jakarta',
+          day: 'numeric',
+          month: 'short',
+          year: 'numeric'
+        }).format(now);
+        const timePart = new Intl.DateTimeFormat('id-ID', {
+          timeZone: 'Asia/Jakarta',
+          hour: '2-digit',
+          minute: '2-digit',
+          second: '2-digit',
+          hour12: false
+        }).format(now).replace(/\./g, ':');
+        el.textContent = datePart + ', ' + timePart + ' WIB';
+      };
+      updateClock();
+      if (this._clockTimer) clearInterval(this._clockTimer);
+      this._clockTimer = setInterval(updateClock, 1000);
     },
 
     navigate: function(page) {
