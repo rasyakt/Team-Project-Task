@@ -154,9 +154,9 @@
                   ${w.review_notes ? `<div class="text-xs mt-2 badge badge-amber">Catatan Reviewer (${UI.escapeHtml(w.reviewer_name)}): ${UI.escapeHtml(w.review_notes)}</div>` : ''}
                   ${showReviewBtns ? `
                     <div class="flex gap-2 mt-3">
-                      <button class="btn btn-success btn-sm" onclick="WorklogsView.review('${w.worklog_id}', 'Reviewed')">✓ Reviewed</button>
-                      <button class="btn btn-warning btn-sm" onclick="WorklogsView.promptRevision('${w.worklog_id}')">↩ Kembalikan Revisi</button>
-                      <button class="btn btn-ghost btn-sm" onclick="WorklogsView.review('${w.worklog_id}', 'Locked')">🔒 Lock</button>
+                      <button class="btn btn-success btn-sm" onclick="WorklogsView.review('${w.worklog_id}', 'Reviewed')">${UI.icon('check', 13)} Reviewed</button>
+                      <button class="btn btn-warning btn-sm" onclick="WorklogsView.promptRevision('${w.worklog_id}')">${UI.icon('undo', 13)} Kembalikan Revisi</button>
+                      <button class="btn btn-ghost btn-sm" onclick="WorklogsView.review('${w.worklog_id}', 'Locked')">${UI.icon('lock', 13)} Lock</button>
                     </div>
                   ` : ''}
                 </div>

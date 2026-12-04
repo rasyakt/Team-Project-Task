@@ -42,8 +42,8 @@
         <div class="flex justify-between items-center mb-3">
           <h3 style="font-size:17px;font-weight:800;">Team Monitoring (${team.length} Anggota Aktif)</h3>
           <div class="flex gap-2">
-            <button class="btn btn-sm ${this.viewMode==='office'?'btn-primary':'btn-ghost'}" onclick="TeamView.viewMode='office';App.renderCurrentPage();">👾 Virtual Office</button>
-            <button class="btn btn-sm ${this.viewMode==='table'?'btn-primary':'btn-ghost'}" onclick="TeamView.viewMode='table';App.renderCurrentPage();">📋 Team Table</button>
+            <button class="btn btn-sm ${this.viewMode==='office'?'btn-primary':'btn-ghost'}" onclick="TeamView.viewMode='office';App.renderCurrentPage();">${UI.icon('grid', 14)} Virtual Office</button>
+            <button class="btn btn-sm ${this.viewMode==='table'?'btn-primary':'btn-ghost'}" onclick="TeamView.viewMode='table';App.renderCurrentPage();">${UI.icon('table', 14)} Team Table</button>
           </div>
         </div>
       `;
