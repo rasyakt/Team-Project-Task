@@ -502,7 +502,7 @@
 
     initSelects: function(root) {
       const scope = root || document;
-      scope.querySelectorAll('select.form-control').forEach(function(select) {
+      scope.querySelectorAll('select').forEach(function(select) {
         if (select.dataset.csInit === '1' || select.disabled) return;
         select.dataset.csInit = '1';
         const inlineWidth = select.style.width;

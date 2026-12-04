@@ -196,12 +196,12 @@
       const userOpts = users.map(function(u) {
         return `<option value="${u.user_id}">${UI.escapeHtml(u.full_name)} (${UI.escapeHtml(u.role)})</option>`;
       }).join('');
-      UI.openModal('Buat Project Baru', `
+      UI.openModal('Buat Proyek Baru', `
         <form onsubmit="ProjectsView.submitCreate(event)">
-          <div class="form-group"><label class="form-label">Nama Project</label><input id="p-name" class="form-control" required /></div>
+          <div class="form-group"><label class="form-label">Nama Proyek</label><input id="p-name" class="form-control" required /></div>
           <div class="grid-2">
-            <div class="form-group"><label class="form-label">Kode Project</label><input id="p-code" class="form-control" placeholder="HCS-003" /></div>
-            <div class="form-group"><label class="form-label">Project Manager</label><select id="p-pm" class="form-control">${userOpts}</select></div>
+            <div class="form-group"><label class="form-label">Kode Proyek</label><input id="p-code" class="form-control" placeholder="HCS-003" /></div>
+            <div class="form-group"><label class="form-label">Manajer Proyek</label><select id="p-pm" class="form-control">${userOpts}</select></div>
           </div>
           <div class="grid-2">
             <div class="form-group"><label class="form-label">Tanggal Mulai</label><input id="p-start" type="date" class="form-control" value="${App.bundle.today}" /></div>
