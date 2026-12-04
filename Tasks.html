@@ -33,7 +33,7 @@
             </select>
           </div>
           <div class="flex items-center gap-2">
-            <button class="btn btn-sm ${this.viewMode==='kanban'?'btn-primary':'btn-ghost'}" onclick="TasksView.viewMode='kanban';App.renderCurrentPage();">Papan Kanban</button>
+            <button class="btn btn-sm ${this.viewMode==='kanban'?'btn-primary':'btn-ghost'}" onclick="TasksView.viewMode='kanban';App.renderCurrentPage();">ToDoList</button>
             <button class="btn btn-sm ${this.viewMode==='list'?'btn-primary':'btn-ghost'}" onclick="TasksView.viewMode='list';App.renderCurrentPage();">Daftar</button>
             <button class="btn btn-sm ${this.viewMode==='calendar'?'btn-primary':'btn-ghost'}" onclick="TasksView.viewMode='calendar';App.renderCurrentPage();">Kalender</button>
             ${App.canManageTasks() ? `<button class="btn btn-primary btn-sm" onclick="TasksView.openCreateModal()">+ Buat Tugas</button>` : ''}

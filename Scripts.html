@@ -217,7 +217,7 @@
         btn.classList.toggle('active', btn.getAttribute('data-page') === page);
       });
       const titles = {
-        'dashboard': 'Beranda',
+        'dashboard': 'Dashboard',
         'my-tasks': 'Tugas & Papan Kerja',
         'projects': 'Daftar Proyek',
         'worklogs': 'Laporan Harian',
@@ -227,7 +227,7 @@
         'reports': 'Laporan & Grafik',
         'settings': 'Pengaturan'
       };
-      document.getElementById('page-title').textContent = titles[page] || 'Beranda';
+      document.getElementById('page-title').textContent = titles[page] || 'Dashboard';
       this.renderCurrentPage();
     },
 
