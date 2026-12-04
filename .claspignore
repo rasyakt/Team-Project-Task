@@ -1,4 +1,5 @@
 docs/**
+img/**
 .git/**
 .gitignore
 *.md

@@ -27,6 +27,7 @@
 
   <!-- Login Screen -->
   <div id="login-screen" class="login-screen hidden">
+    <div class="login-partner-logos"><?!= include('PartnerLogos'); ?></div>
     <div class="login-card">
       <!-- Kiri: Branding & Ilustrasi Workspace -->
       <div class="login-hero">
@@ -139,7 +140,7 @@
       <nav class="sidebar-nav">
         <button class="nav-item active" data-page="dashboard" onclick="App.navigate('dashboard')">
           <svg class="nav-icon" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>
-          <span>Beranda</span>
+          <span>Dashboard</span>
         </button>
         <button class="nav-item" data-page="my-tasks" onclick="App.navigate('my-tasks')">
           <svg class="nav-icon" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
@@ -183,14 +184,14 @@
 
     <div class="main-wrapper">
       <header class="topbar">
-        <div class="flex items-center gap-3">
+        <div class="topbar-left">
           <button class="btn btn-ghost btn-sm mobile-only" onclick="App.toggleSidebar(true)" aria-label="Menu">
             <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
           </button>
-          <h2 id="page-title" style="font-size:17px;font-weight:700;">Beranda</h2>
+          <h2 id="page-title" class="topbar-title">Beranda</h2>
         </div>
 
-        <div class="flex items-center gap-3">
+        <div class="topbar-right">
           <div class="topbar-search">
             <span class="topbar-search-icon" style="display:flex;align-items:center;">
               <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
@@ -198,32 +199,40 @@
             <input type="text" id="global-search" class="form-control" placeholder="Cari proyek atau tugas..." oninput="App.handleGlobalSearch(this.value)" />
           </div>
 
-          <span id="topbar-date" class="badge badge-gray">WIB</span>
+          <span id="topbar-date" class="topbar-clock">WIB</span>
 
-          <button id="tour-help-btn" class="btn btn-ghost btn-sm" onclick="App.startTour(true)" title="Panduan Penggunaan" aria-label="Panduan Penggunaan"></button>
+          <div class="topbar-actions">
+            <button id="tour-help-btn" class="topbar-icon-btn" onclick="App.startTour(true)" title="Panduan Penggunaan" aria-label="Panduan Penggunaan"></button>
+            <button id="theme-toggle-btn" class="topbar-icon-btn" onclick="App.toggleTheme()" title="Ganti Tema (Light / Dark)" aria-label="Ganti Tema"></button>
 
-          <button id="theme-toggle-btn" class="btn btn-ghost btn-sm" onclick="App.toggleTheme()" title="Ganti Tema (Light / Dark)" aria-label="Ganti Tema"></button>
-
-          <div style="position:relative;">
-            <button class="btn btn-ghost btn-sm" onclick="App.toggleNotifications()" aria-label="Notifikasi">
-              <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
-              <span id="notif-badge" class="badge badge-red hidden" style="padding:1px 6px;">0</span>
-            </button>
-            <div id="notif-dropdown" class="card hidden" style="position:absolute;right:0;top:42px;width:320px;max-height:380px;overflow-y:auto;z-index:50;">
-              <div class="flex justify-between items-center mb-3">
-                <span class="font-bold">Notifikasi</span>
-                <button class="btn btn-ghost btn-sm" onclick="App.markAllNotificationsRead()">Tandai Dibaca</button>
+            <div style="position:relative;">
+              <button class="topbar-icon-btn" onclick="App.toggleNotifications()" aria-label="Notifikasi" title="Notifikasi">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+                <span id="notif-badge" class="topbar-notif-dot hidden">0</span>
+              </button>
+              <div id="notif-dropdown" class="card hidden" style="position:absolute;right:0;top:40px;width:320px;max-height:380px;overflow-y:auto;z-index:50;">
+                <div class="flex justify-between items-center mb-3">
+                  <span class="font-bold">Notifikasi</span>
+                  <button class="btn btn-ghost btn-sm" onclick="App.markAllNotificationsRead()">Tandai Dibaca</button>
+                </div>
+                <div id="notif-list"></div>
               </div>
-              <div id="notif-list"></div>
             </div>
           </div>
 
-          <button class="btn btn-ghost btn-sm" onclick="App.navigate('settings')" title="Profil &amp; Status">
-            <span id="topbar-avatar"></span>
-            <span id="topbar-user-short" class="font-semibold"></span>
-          </button>
+          <div class="action-menu-wrap" onclick="event.stopPropagation()">
+            <button type="button" class="topbar-profile-btn" onclick="UI.toggleActionMenu(this, event)" title="Menu Akun">
+              <span id="topbar-avatar"></span>
+              <span id="topbar-user-short" class="font-semibold text-sm"></span>
+              <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+            </button>
+            <div class="action-menu-dropdown hidden">
+              <button type="button" class="action-menu-item" onclick="UI.closeAllActionMenus();App.navigate('settings')">Profil &amp; Pengaturan</button>
+              <button type="button" class="action-menu-item danger" onclick="UI.closeAllActionMenus();App.logout()">Keluar</button>
+            </div>
+          </div>
 
-          <button class="btn btn-ghost btn-sm" onclick="App.logout()" title="Keluar">Keluar</button>
+          <div class="topbar-partner-logos"><?!= include('PartnerLogos'); ?></div>
         </div>
       </header>
 

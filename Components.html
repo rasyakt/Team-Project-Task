@@ -234,15 +234,12 @@
           <div class="dialog-box">
             <div class="flex items-center gap-3 mb-3">
               <div class="dialog-icon ${isDanger ? 'danger' : 'info'}">
-                ${UI.icon(isDanger ? 'issues' : 'help', 20)}
+                ${UI.icon(isDanger ? 'trash' : 'help', 16)}
               </div>
-              <div>
-                <h4 style="font-size:15px;font-weight:800;">${UI.escapeHtml(cfg.title || 'Konfirmasi')}</h4>
-                <div class="text-xs text-muted">${UI.escapeHtml(cfg.subtitle || 'LEN HCS Project Hub')}</div>
-              </div>
+              <h4 style="font-size:15px;font-weight:700;">${UI.escapeHtml(cfg.title || 'Konfirmasi')}</h4>
             </div>
             <p class="text-sm mb-4" style="color:var(--text-secondary);line-height:1.5;">${UI.escapeHtml(cfg.message || 'Apakah Anda yakin?')}</p>
-            <div class="flex justify-between gap-2" style="justify-content:flex-end;">
+            <div class="flex gap-2" style="justify-content:flex-end;">
               <button type="button" class="btn btn-ghost btn-sm" id="dlg-cancel">${UI.escapeHtml(cfg.cancelText || 'Batal')}</button>
               <button type="button" class="btn ${isDanger ? 'btn-danger' : 'btn-primary'} btn-sm" id="dlg-ok">${UI.escapeHtml(cfg.confirmText || 'Ya, Lanjutkan')}</button>
             </div>
@@ -500,7 +497,7 @@
         },
         {
           selector: '.nav-item[data-page="dashboard"]',
-          title: '1. Beranda',
+          title: '1. Dashboard',
           text: 'Menampilkan ringkasan proyek aktif, tugas yang hampir jatuh tempo, dan status laporan tim hari ini.'
         },
         {
