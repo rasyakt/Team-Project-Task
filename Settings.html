@@ -94,9 +94,13 @@
                       <td>${UI.escapeHtml(u.position)}</td>
                       <td>${UI.statusBadge(u.account_status)}</td>
                       <td>
-                        <button class="btn btn-ghost btn-sm" onclick="SettingsView.toggleUserStatus('${u.user_id}', '${u.account_status}')">
-                          ${u.account_status === 'Active' ? 'Nonaktifkan' : 'Aktifkan'}
-                        </button>
+                        <div class="flex gap-2">
+                          <button class="btn btn-ghost btn-sm" onclick="SettingsView.openEditUserModal('${u.user_id}')">Edit</button>
+                          <button class="btn btn-ghost btn-sm" onclick="SettingsView.toggleUserStatus('${u.user_id}', '${u.account_status}')">
+                            ${u.account_status === 'Active' ? 'Nonaktifkan' : 'Aktifkan'}
+                          </button>
+                          ${u.user_id !== App.user.user_id ? `<button class="btn btn-danger btn-sm" onclick="SettingsView.deleteUser('${u.user_id}', '${UI.escapeHtml(u.full_name)}')">Hapus</button>` : ''}
+                        </div>
                       </td>
                     </tr>`;
                   }).join('')}
@@ -174,6 +178,58 @@
     toggleUserStatus: async function(userId, currentStatus) {
       const next = currentStatus === 'Active' ? 'Inactive' : 'Active';
       await App.callServer('apiUpdateUser', [App.token, userId, { account_status: next }], 'Status akun diubah menjadi ' + next);
+    },
+
+    openEditUserModal: function(userId) {
+      const u = (App.bundle.users || []).filter(function(x) { return x.user_id === userId; })[0];
+      if (!u) return;
+      UI.openModal('Edit Data Pengguna', `
+        <form onsubmit="SettingsView.submitEditUser(event, '${u.user_id}')">
+          <div class="form-group"><label class="form-label">Nama Lengkap</label><input id="eu-name" class="form-control" value="${UI.escapeHtml(u.full_name)}" required /></div>
+          <div class="form-group"><label class="form-label">Email</label><input id="eu-email" type="email" class="form-control" value="${UI.escapeHtml(u.email)}" required /></div>
+          <div class="grid-2">
+            <div class="form-group"><label class="form-label">Role</label>
+              <select id="eu-role" class="form-control">
+                ${['Member','Intern','Team Leader','Manager','Admin'].map(function(r){
+                  return `<option ${u.role===r?'selected':''}>${r}</option>`;
+                }).join('')}
+              </select>
+            </div>
+            <div class="form-group"><label class="form-label">Status Akun</label>
+              <select id="eu-status" class="form-control">
+                <option value="Active" ${u.account_status==='Active'?'selected':''}>Active</option>
+                <option value="Inactive" ${u.account_status==='Inactive'?'selected':''}>Inactive</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-group"><label class="form-label">Posisi / Jabatan</label><input id="eu-pos" class="form-control" value="${UI.escapeHtml(u.position)}" /></div>
+          <div class="form-group"><label class="form-label">Institusi (Khusus Intern, Opsional)</label><input id="eu-inst" class="form-control" value="${UI.escapeHtml(u.institution || '')}" /></div>
+          <button type="submit" class="btn btn-primary w-full">Simpan Perubahan</button>
+        </form>
+      `);
+    },
+
+    submitEditUser: async function(e, userId) {
+      e.preventDefault();
+      const payload = {
+        full_name: document.getElementById('eu-name').value,
+        email: document.getElementById('eu-email').value,
+        role: document.getElementById('eu-role').value,
+        account_status: document.getElementById('eu-status').value,
+        position: document.getElementById('eu-pos').value,
+        institution: document.getElementById('eu-inst').value
+      };
+      await App.callServer('apiUpdateUser', [App.token, userId, payload], 'Data pengguna diperbarui!');
+      if (userId === App.user.user_id) {
+        Object.assign(App.user, payload);
+        App.syncUserHeader();
+      }
+      UI.closeModal();
+    },
+
+    deleteUser: async function(userId, fullName) {
+      if (!confirm('Yakin ingin menghapus pengguna "' + fullName + '"?')) return;
+      await App.callServer('apiDeleteUser', [App.token, userId], 'Pengguna berhasil dihapus.');
     },
 
     loadAuditLogs: async function() {

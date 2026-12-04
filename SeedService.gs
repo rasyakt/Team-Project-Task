@@ -85,7 +85,8 @@ const SeedService = {
     const allTeamUsers = [uImam].concat(memberUsers);
     DB.updateById('Teams', teamProject.team_id, { lead_id: uImam.user_id });
 
-    // Tambahkan akun pemilik script sebagai Admin sistem jika belum ada di roster
+    // Tambahkan akun pemilik script sebagai Admin sistem (fallback ke admin.hcs@len.co.id jika kosong)
+    let hasAdmin = false;
     try {
       const ownerEmail = Session.getEffectiveUser().getEmail();
       if (ownerEmail) {
@@ -103,9 +104,24 @@ const SeedService = {
             current_room: 'Project Room',
             account_status: 'Active'
           });
+          hasAdmin = true;
         }
       }
     } catch (e) {}
+
+    if (!hasAdmin) {
+      DB.insert('Users', {
+        full_name: 'System Admin',
+        email: 'admin.hcs@len.co.id',
+        role: ROLES.ADMIN,
+        team_id: teamProject.team_id,
+        position: 'Administrator',
+        character_id: 'char-ops-rose',
+        work_status: 'Online / Available',
+        current_room: 'Project Room',
+        account_status: 'Active'
+      });
+    }
 
     // 3. Projects
     const p1 = DB.insert('Projects', {

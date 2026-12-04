@@ -83,6 +83,15 @@ const UserService = {
     }
 
     if (isAdmin) {
+      if (payload.email !== undefined) {
+        const cleanEmail = Validator.cleanString(payload.email, 150).toLowerCase();
+        if (!Validator.isValidEmail(cleanEmail)) throw new Error('Format email tidak valid.');
+        const dup = DB.readAll('Users').filter(function(u) {
+          return u.email.toLowerCase() === cleanEmail && u.user_id !== userId;
+        });
+        if (dup.length > 0) throw new Error('Email sudah digunakan pengguna lain.');
+        updates.email = cleanEmail;
+      }
       if (payload.role !== undefined && Object.values(ROLES).indexOf(payload.role) !== -1) {
         updates.role = payload.role;
       }
@@ -99,6 +108,20 @@ const UserService = {
     const updated = DB.updateById('Users', userId, updates);
     AuditService.log(currentUser, 'UPDATE', 'User', userId, updates);
     return updated;
+  },
+
+  deleteUser: function(currentUser, userId) {
+    if (!PermissionService.canManageUsers(currentUser)) {
+      throw new Error('Hanya Administrator yang dapat menghapus pengguna.');
+    }
+    if (currentUser.user_id === userId) {
+      throw new Error('Anda tidak dapat menghapus akun Anda sendiri.');
+    }
+    const existing = DB.findById('Users', userId);
+    if (!existing) throw new Error('Pengguna tidak ditemukan.');
+    DB.deleteById('Users', userId);
+    AuditService.log(currentUser, 'DELETE', 'User', userId, { email: existing.email, full_name: existing.full_name });
+    return true;
   },
 
   listTeams: function() {

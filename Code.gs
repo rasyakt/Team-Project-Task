@@ -70,6 +70,13 @@ function apiUpdateUser(token, userId, payload) {
   });
 }
 
+function apiDeleteUser(token, userId) {
+  return withErrorHandling(function() {
+    const user = AuthService.requireAuth(token);
+    return UserService.deleteUser(user, userId);
+  });
+}
+
 function apiCreateTeam(token, payload) {
   return withErrorHandling(function() {
     const user = AuthService.requireAuth(token);
