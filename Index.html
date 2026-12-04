@@ -221,12 +221,12 @@
           </div>
 
           <div class="action-menu-wrap" onclick="event.stopPropagation()">
-            <button type="button" class="topbar-profile-btn" onclick="UI.toggleActionMenu(this, event)" title="Menu Akun">
+            <button type="button" class="topbar-profile-btn" onclick="UI.closeAllActionMenus();this.nextElementSibling.classList.toggle('hidden')" title="Menu Akun">
               <span id="topbar-avatar"></span>
               <span id="topbar-user-short" class="font-semibold text-sm"></span>
               <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
             </button>
-            <div class="action-menu-dropdown hidden">
+            <div class="topbar-profile-dropdown hidden">
               <button type="button" class="action-menu-item" onclick="UI.closeAllActionMenus();App.navigate('settings')">Profil &amp; Pengaturan</button>
               <button type="button" class="action-menu-item danger" onclick="UI.closeAllActionMenus();App.logout()">Keluar</button>
             </div>
