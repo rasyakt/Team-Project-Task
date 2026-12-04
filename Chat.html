@@ -111,11 +111,21 @@
       }
       box.innerHTML = this.messages.map(function(m) {
         const isMine = m.sender_id === App.user.user_id;
+        const canDelete = isMine || App.user.role === 'Admin';
         const timeStr = (m.created_at || '').substring(11, 16);
+        const menuItems = `
+          <button class="action-menu-item" onclick="UI.closeAllActionMenus();ChatView.openForwardModal('${m.message_id}')">Teruskan Pesan</button>
+          ${canDelete ? `<button class="action-menu-item danger" onclick="UI.closeAllActionMenus();ChatView.deleteMsg('${m.message_id}')">Hapus Pesan</button>` : ''}
+        `;
         return `
           <div class="chat-bubble-row ${isMine ? 'mine' : ''}">
             <div class="chat-bubble ${isMine ? 'mine' : ''}">
-              ${!isMine ? `<div class="text-xs font-bold mb-1" style="color:var(--accent);">${UI.escapeHtml(m.sender_name)} <span class="text-muted font-semibold">(${UI.escapeHtml(m.sender_role)})</span></div>` : ''}
+              <div class="flex justify-between items-center gap-2 mb-1">
+                ${!isMine
+                  ? `<div class="text-xs font-bold" style="color:var(--accent);">${UI.escapeHtml(m.sender_name)} <span class="text-muted font-semibold">(${UI.escapeHtml(m.sender_role)})</span></div>`
+                  : '<span class="text-xs" style="opacity:0.75;">Anda</span>'}
+                ${UI.actionMenu(menuItems)}
+              </div>
               <div class="text-sm" style="white-space:pre-wrap;word-break:break-word;">${UI.escapeHtml(m.content)}</div>
               <div class="text-xs mt-1" style="opacity:0.7;text-align:right;">${UI.escapeHtml(timeStr)} WIB</div>
             </div>
@@ -139,6 +149,56 @@
         this.renderMessages(true);
       } else {
         UI.toast((res && res.message) || 'Gagal mengirim pesan', 'error');
+      }
+    },
+
+    openForwardModal: function(messageId) {
+      const msg = this.messages.filter(function(m) { return m.message_id === messageId; })[0];
+      if (!msg) return;
+      const users = (App.bundle.users || []).filter(function(u) {
+        return u.account_status === 'Active' && u.user_id !== App.user.user_id;
+      });
+      UI.openModal('Teruskan Pesan', `
+        <div class="card mb-3" style="background:var(--bg-main);padding:10px;">
+          <div class="text-xs text-muted mb-1">Dari: ${UI.escapeHtml(msg.sender_name)}</div>
+          <div class="text-sm" style="white-space:pre-wrap;">${UI.escapeHtml(msg.content)}</div>
+        </div>
+        <form onsubmit="ChatView.submitForward(event, '${messageId}')">
+          <div class="form-group">
+            <label class="form-label">Teruskan ke</label>
+            <select id="fwd-target" class="form-control">
+              <option value="TEAM">Grup Tim HCS</option>
+              ${users.map(function(u) {
+                return `<option value="${u.user_id}">${UI.escapeHtml(u.full_name)} (${UI.escapeHtml(u.role)})</option>`;
+              }).join('')}
+            </select>
+          </div>
+          <button type="submit" class="btn btn-primary w-full">Teruskan Sekarang</button>
+        </form>
+      `);
+    },
+
+    submitForward: async function(e, messageId) {
+      e.preventDefault();
+      const targetId = document.getElementById('fwd-target').value;
+      const res = await App.callServerRaw('apiForwardMessage', [App.token, messageId, targetId]);
+      if (res && res.success) {
+        UI.closeModal();
+        UI.toast('Pesan berhasil diteruskan!', 'success');
+        if (targetId === this.activeTarget) {
+          this.messages.push(res.data);
+          this.renderMessages(true);
+        }
+      }
+    },
+
+    deleteMsg: async function(messageId) {
+      if (!confirm('Yakin ingin menghapus pesan ini?')) return;
+      const res = await App.callServerRaw('apiDeleteMessage', [App.token, messageId]);
+      if (res && res.success) {
+        this.messages = this.messages.filter(function(m) { return m.message_id !== messageId; });
+        this.renderMessages(false);
+        UI.toast('Pesan dihapus.', 'success');
       }
     },
 

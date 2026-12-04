@@ -66,5 +66,30 @@ const ChatService = {
       sender_role: currentUser.role,
       sender_character: currentUser.character_id || 'char-dev-blue'
     });
+  },
+
+  forwardMessage: function(currentUser, messageId, targetId) {
+    const orig = DB.findById('Messages', messageId);
+    if (!orig) throw new Error('Pesan asal tidak ditemukan.');
+    const canRead = orig.channel === 'TEAM' ||
+      orig.sender_id === currentUser.user_id ||
+      orig.receiver_id === currentUser.user_id;
+    if (!canRead) throw new Error('Anda tidak memiliki akses ke pesan ini.');
+
+    const origSender = DB.findById('Users', orig.sender_id);
+    const senderName = origSender ? origSender.full_name : 'Anggota Tim';
+    const forwardedText = '[Diteruskan dari ' + senderName + ']\n' + orig.content;
+    return this.sendMessage(currentUser, targetId, forwardedText);
+  },
+
+  deleteMessage: function(currentUser, messageId) {
+    const existing = DB.findById('Messages', messageId);
+    if (!existing) throw new Error('Pesan tidak ditemukan.');
+    if (existing.sender_id !== currentUser.user_id && !PermissionService.isAdmin(currentUser)) {
+      throw new Error('Anda hanya dapat menghapus pesan Anda sendiri.');
+    }
+    DB.deleteById('Messages', messageId);
+    AuditService.log(currentUser, 'DELETE', 'Message', messageId, {});
+    return true;
   }
 };

@@ -258,6 +258,20 @@ function apiSendMessage(token, targetId, content) {
   });
 }
 
+function apiForwardMessage(token, messageId, targetId) {
+  return withErrorHandling(function() {
+    const user = AuthService.requireAuth(token);
+    return ChatService.forwardMessage(user, messageId, targetId);
+  });
+}
+
+function apiDeleteMessage(token, messageId) {
+  return withErrorHandling(function() {
+    const user = AuthService.requireAuth(token);
+    return ChatService.deleteMessage(user, messageId);
+  });
+}
+
 function triggerDailyWorklogReminders() {
   return NotificationService.sendDailyWorklogReminders();
 }
