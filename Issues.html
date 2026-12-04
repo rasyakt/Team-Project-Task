@@ -47,7 +47,7 @@
                     <td>${UI.priorityBadge(i.urgency)}</td>
                     <td>${UI.statusBadge(i.status)}</td>
                     <td>${UI.escapeHtml(i.resolver_name)}</td>
-                    <td><button class="btn btn-ghost btn-sm" onclick="IssuesView.openUpdateModal('${i.issue_id}')">Tindaklanjut</button></td>
+                    <td>${UI.actionMenu(`<button class="action-menu-item" onclick="UI.closeAllActionMenus();IssuesView.openUpdateModal('${i.issue_id}')">Tindaklanjut</button>`)}</td>
                   </tr>`;
                 }).join('') || '<tr><td colspan="7" class="text-muted">Tidak ada blocker.</td></tr>'}
               </tbody>

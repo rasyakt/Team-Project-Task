@@ -144,6 +144,11 @@
                     <div class="flex items-center gap-2">
                       <span class="badge badge-blue">${w.progress_update}%</span>
                       ${UI.statusBadge(w.submission_status)}
+                      ${showReviewBtns ? UI.actionMenu(`
+                        <button class="action-menu-item" onclick="UI.closeAllActionMenus();WorklogsView.review('${w.worklog_id}', 'Reviewed')">${UI.icon('check', 13)} Reviewed</button>
+                        <button class="action-menu-item" onclick="UI.closeAllActionMenus();WorklogsView.promptRevision('${w.worklog_id}')">${UI.icon('undo', 13)} Kembalikan Revisi</button>
+                        <button class="action-menu-item" onclick="UI.closeAllActionMenus();WorklogsView.review('${w.worklog_id}', 'Locked')">${UI.icon('lock', 13)} Lock</button>
+                      `) : ''}
                     </div>
                   </div>
                   <div class="text-xs text-muted mb-2">Project: ${UI.escapeHtml(w.project_name)} • Task: ${UI.escapeHtml(w.task_title)}</div>
@@ -152,13 +157,6 @@
                   ${w.blocker ? `<div class="text-xs mb-1" style="color:#F87171;"><strong>Kendala:</strong> ${UI.escapeHtml(w.blocker)}</div>` : ''}
                   ${w.next_plan ? `<div class="text-xs mb-1"><strong>Rencana Berikutnya:</strong> ${UI.escapeHtml(w.next_plan)}</div>` : ''}
                   ${w.review_notes ? `<div class="text-xs mt-2 badge badge-amber">Catatan Reviewer (${UI.escapeHtml(w.reviewer_name)}): ${UI.escapeHtml(w.review_notes)}</div>` : ''}
-                  ${showReviewBtns ? `
-                    <div class="flex gap-2 mt-3">
-                      <button class="btn btn-success btn-sm" onclick="WorklogsView.review('${w.worklog_id}', 'Reviewed')">${UI.icon('check', 13)} Reviewed</button>
-                      <button class="btn btn-warning btn-sm" onclick="WorklogsView.promptRevision('${w.worklog_id}')">${UI.icon('undo', 13)} Kembalikan Revisi</button>
-                      <button class="btn btn-ghost btn-sm" onclick="WorklogsView.review('${w.worklog_id}', 'Locked')">${UI.icon('lock', 13)} Lock</button>
-                    </div>
-                  ` : ''}
                 </div>
               `;
             }).join('') || '<div class="text-muted text-sm">Belum ada worklog.</div>'}

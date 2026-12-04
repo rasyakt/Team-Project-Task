@@ -94,13 +94,13 @@
                       <td>${UI.escapeHtml(u.position)}</td>
                       <td>${UI.statusBadge(u.account_status)}</td>
                       <td>
-                        <div class="flex gap-2">
-                          <button class="btn btn-ghost btn-sm" onclick="SettingsView.openEditUserModal('${u.user_id}')">Edit</button>
-                          <button class="btn btn-ghost btn-sm" onclick="SettingsView.toggleUserStatus('${u.user_id}', '${u.account_status}')">
-                            ${u.account_status === 'Active' ? 'Nonaktifkan' : 'Aktifkan'}
+                        ${UI.actionMenu(`
+                          <button class="action-menu-item" onclick="UI.closeAllActionMenus();SettingsView.openEditUserModal('${u.user_id}')">Edit Pengguna</button>
+                          <button class="action-menu-item" onclick="UI.closeAllActionMenus();SettingsView.toggleUserStatus('${u.user_id}', '${u.account_status}')">
+                            ${u.account_status === 'Active' ? 'Nonaktifkan Akun' : 'Aktifkan Akun'}
                           </button>
-                          ${u.user_id !== App.user.user_id ? `<button class="btn btn-danger btn-sm" onclick="SettingsView.deleteUser('${u.user_id}', '${UI.escapeHtml(u.full_name)}')">Hapus</button>` : ''}
-                        </div>
+                          ${u.user_id !== App.user.user_id ? `<button class="action-menu-item danger" onclick="UI.closeAllActionMenus();SettingsView.deleteUser('${u.user_id}', '${UI.escapeHtml(u.full_name)}')">Hapus Pengguna</button>` : ''}
+                        `)}
                       </td>
                     </tr>`;
                   }).join('')}
