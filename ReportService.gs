@@ -40,7 +40,7 @@ const ReportService = {
 
     const recentLogs = DB.readAll('AuditLogs')
       .sort(function(a, b) { return (b.created_at || '').localeCompare(a.created_at || ''); })
-      .slice(0, 12);
+      .slice(0, 10);
 
     // Team monitoring snapshot (untuk Team Workspace & Virtual Office)
     const teamSnapshot = activeMembers.map(function(u) {

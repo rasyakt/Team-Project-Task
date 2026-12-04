@@ -9,7 +9,7 @@
       const projects = bundle.projects || [];
       const deadlines = bundle.upcomingDeadlines || [];
       const blockers = bundle.activeBlockers || [];
-      const activities = bundle.recentActivities || [];
+      const activities = (bundle.recentActivities || []).slice(0, 10);
 
       const projectCardsHtml = projects.length === 0
         ? '<div class="text-muted text-sm">Belum ada project.</div>'
@@ -127,21 +127,24 @@
           <div class="grid-3">${projectCardsHtml}</div>
         </div>
 
-        <div class="grid-3">
+        <div class="grid-3" style="align-items:start;">
           <div class="card">
             <div class="card-header"><span class="card-title">Batas Waktu Terdekat</span></div>
-            ${deadlinesHtml}
+            <div style="max-height:320px;overflow-y:auto;">${deadlinesHtml}</div>
           </div>
           <div class="card">
             <div class="card-header">
               <span class="card-title">Kendala Aktif</span>
               <button class="btn btn-ghost btn-sm" onclick="App.navigate('issues')">Kelola →</button>
             </div>
-            ${blockersHtml}
+            <div style="max-height:320px;overflow-y:auto;">${blockersHtml}</div>
           </div>
           <div class="card">
-            <div class="card-header"><span class="card-title">Aktivitas Terbaru</span></div>
-            ${activityHtml}
+            <div class="card-header">
+              <span class="card-title">Aktivitas Terbaru</span>
+              <span class="text-xs text-muted">${activities.length} terbaru</span>
+            </div>
+            <div style="max-height:320px;overflow-y:auto;">${activityHtml}</div>
           </div>
         </div>
       `;
