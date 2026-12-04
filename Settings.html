@@ -63,6 +63,14 @@
               </button>
             </div>
 
+            <div class="flex justify-between items-center mb-4" style="padding:10px;background:var(--bg-secondary);border:1px solid var(--border-color);border-radius:8px;">
+              <div>
+                <div class="font-semibold text-sm">Panduan Aplikasi</div>
+                <div class="text-xs text-muted">Tampilkan kembali panduan singkat penggunaan aplikasi</div>
+              </div>
+              <button class="btn btn-ghost btn-sm" onclick="App.startTour(true)">Buka Panduan</button>
+            </div>
+
             ${isAdmin ? `
               <div class="mb-3">
                 <button class="btn btn-ghost btn-sm" onclick="SettingsView.loadDbInfo()">Lihat Info Spreadsheet Database</button>

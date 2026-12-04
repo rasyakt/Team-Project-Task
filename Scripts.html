@@ -151,7 +151,17 @@
       document.getElementById('login-screen').classList.add('hidden');
       document.getElementById('app-shell').classList.remove('hidden');
       this.syncUserHeader();
+      this.syncThemeButton();
       await this.refreshData();
+      this.startTour(false);
+    },
+
+    startTour: function(force) {
+      if (!this.user) return;
+      const seenKey = 'HCS_TOUR_SEEN_' + this.user.user_id;
+      if (force || localStorage.getItem(seenKey) !== 'true') {
+        setTimeout(function() { UI.Tour.start(); }, 250);
+      }
     },
 
     syncUserHeader: function() {
@@ -276,6 +286,8 @@
           btn.title = titleText;
         }
       });
+      const helpBtn = document.getElementById('tour-help-btn');
+      if (helpBtn) helpBtn.innerHTML = UI.icon('help', 15);
     },
 
     canManageProjects: function() {

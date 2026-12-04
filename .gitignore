@@ -1,4 +1,5 @@
 docs/
 node_modules/
+local-db.json
 .DS_Store
 Thumbs.db

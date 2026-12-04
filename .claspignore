@@ -2,3 +2,5 @@ docs/**
 .git/**
 .gitignore
 *.md
+local-server.js
+local-db.json
