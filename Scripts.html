@@ -197,6 +197,7 @@
       else if (p === 'issues') container.innerHTML = IssuesView.render(this.bundle);
       else if (p === 'reports') container.innerHTML = ReportsView.render(this.bundle);
       else if (p === 'settings') container.innerHTML = SettingsView.render(this.bundle);
+      UI.initDatePickers(container);
     },
 
     handleGlobalSearch: function(val) {

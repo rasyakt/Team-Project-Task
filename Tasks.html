@@ -141,7 +141,7 @@
             return `
               <div class="card">
                 <div class="card-header">
-                  <span class="font-bold">${UI.escapeHtml(d)}</span>
+                  <span class="font-bold">${UI.escapeHtml(d === 'Tanpa Deadline' ? d : UI.formatDateId(d))}</span>
                   <span class="badge badge-blue">${byDate[d].length} task</span>
                 </div>
                 ${byDate[d].map(function(t) {

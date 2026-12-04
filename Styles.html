@@ -664,6 +664,116 @@
     color: var(--danger);
   }
 
+  /* Custom Indonesian Date Picker */
+  .dp-trigger {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 8px 12px;
+    background: var(--bg-main);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-sm);
+    color: var(--text-primary);
+    font-size: 13px;
+    cursor: pointer;
+    text-align: left;
+    transition: border-color 0.15s ease;
+  }
+  .dp-trigger:hover, .dp-trigger:focus {
+    border-color: var(--accent);
+    outline: none;
+  }
+  .dp-trigger.is-empty {
+    color: var(--text-secondary);
+  }
+  .dp-popup {
+    position: fixed;
+    width: 284px;
+    background: var(--bg-secondary);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-md);
+    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.38);
+    padding: 12px;
+    z-index: 95;
+  }
+  .dp-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    margin-bottom: 10px;
+  }
+  .dp-month-label {
+    font-size: 13.5px;
+    font-weight: 700;
+    color: var(--text-primary);
+  }
+  .dp-nav-btn {
+    width: 28px;
+    height: 28px;
+    border-radius: 6px;
+    border: 1px solid var(--border-color);
+    background: var(--bg-card);
+    color: var(--text-primary);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+  }
+  .dp-nav-btn:hover {
+    border-color: var(--accent);
+    background: var(--bg-card-hover);
+  }
+  .dp-grid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 3px;
+    text-align: center;
+  }
+  .dp-weekday {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--text-secondary);
+    padding: 4px 0;
+  }
+  .dp-day {
+    height: 32px;
+    border-radius: 6px;
+    border: none;
+    background: transparent;
+    color: var(--text-primary);
+    font-size: 12.5px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background-color 0.12s ease;
+  }
+  .dp-day:hover {
+    background: var(--bg-card-hover);
+  }
+  .dp-day.outside {
+    color: var(--text-secondary);
+    opacity: 0.45;
+  }
+  .dp-day.today {
+    border: 1px solid var(--accent);
+    color: var(--accent);
+    font-weight: 700;
+  }
+  .dp-day.selected {
+    background: var(--accent);
+    color: #fff;
+    font-weight: 700;
+  }
+  .dp-footer {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 10px;
+    padding-top: 8px;
+    border-top: 1px solid var(--border-color);
+  }
+
   /* Tabs */
   .tabs {
     display: flex;
