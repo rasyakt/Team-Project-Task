@@ -241,5 +241,22 @@ const DB = {
     } finally {
       lock.releaseLock();
     }
+  },
+
+  clearSheetData: function(sheetName) {
+    const lock = LockService.getScriptLock();
+    lock.waitLock(15000);
+    try {
+      const ss = getAppSpreadsheet();
+      const sheet = this.ensureSheet(ss, sheetName);
+      const lastRow = sheet.getLastRow();
+      if (lastRow > 1) {
+        sheet.deleteRows(2, lastRow - 1);
+      }
+      this.invalidateCache(sheetName);
+      return true;
+    } finally {
+      lock.releaseLock();
+    }
   }
 };
