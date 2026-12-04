@@ -59,10 +59,10 @@
       return `
         <div class="flex justify-between items-center mb-4">
           <div>
-            <h3 style="font-size:18px;font-weight:800;">Daftar Project</h3>
-            <div class="text-xs text-muted">Kelola project, milestone, anggota, dan target penyelesaian.</div>
+            <h3 style="font-size:18px;font-weight:800;">Daftar Proyek</h3>
+            <div class="text-xs text-muted">Kelola proyek, tahapan kerja, anggota, dan target penyelesaian.</div>
           </div>
-          ${canManage ? `<button class="btn btn-primary btn-sm" onclick="ProjectsView.openCreateModal()">+ Buat Project</button>` : ''}
+          ${canManage ? `<button class="btn btn-primary btn-sm" onclick="ProjectsView.openCreateModal()">+ Buat Proyek</button>` : ''}
         </div>
         ${cards}
       `;
@@ -182,10 +182,10 @@
           </div>
         </div>
         <div class="tabs">
-          <button class="tab-btn ${tab === 'overview' ? 'active' : ''}" onclick="ProjectsView.activeTab='overview';App.renderCurrentPage();">Overview</button>
-          <button class="tab-btn ${tab === 'tasks' ? 'active' : ''}" onclick="ProjectsView.activeTab='tasks';App.renderCurrentPage();">Tasks</button>
-          <button class="tab-btn ${tab === 'members' ? 'active' : ''}" onclick="ProjectsView.activeTab='members';App.renderCurrentPage();">Members</button>
-          <button class="tab-btn ${tab === 'milestones' ? 'active' : ''}" onclick="ProjectsView.activeTab='milestones';App.renderCurrentPage();">Milestones</button>
+          <button class="tab-btn ${tab === 'overview' ? 'active' : ''}" onclick="ProjectsView.activeTab='overview';App.renderCurrentPage();">Ringkasan</button>
+          <button class="tab-btn ${tab === 'tasks' ? 'active' : ''}" onclick="ProjectsView.activeTab='tasks';App.renderCurrentPage();">Daftar Tugas</button>
+          <button class="tab-btn ${tab === 'members' ? 'active' : ''}" onclick="ProjectsView.activeTab='members';App.renderCurrentPage();">Anggota</button>
+          <button class="tab-btn ${tab === 'milestones' ? 'active' : ''}" onclick="ProjectsView.activeTab='milestones';App.renderCurrentPage();">Tahapan</button>
         </div>
         ${tabContent}
       `;

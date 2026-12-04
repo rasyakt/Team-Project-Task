@@ -25,18 +25,18 @@
       const toolbar = `
         <div class="flex justify-between items-center mb-4" style="flex-wrap:wrap;gap:10px;">
           <div class="flex items-center gap-2" style="flex-wrap:wrap;">
-            <button class="btn btn-sm ${this.onlyMine ? 'btn-primary' : 'btn-ghost'}" onclick="TasksView.onlyMine=true;App.renderCurrentPage();">Task Saya</button>
-            <button class="btn btn-sm ${!this.onlyMine ? 'btn-primary' : 'btn-ghost'}" onclick="TasksView.onlyMine=false;App.renderCurrentPage();">Semua Task</button>
+            <button class="btn btn-sm ${this.onlyMine ? 'btn-primary' : 'btn-ghost'}" onclick="TasksView.onlyMine=true;App.renderCurrentPage();">Tugas Saya</button>
+            <button class="btn btn-sm ${!this.onlyMine ? 'btn-primary' : 'btn-ghost'}" onclick="TasksView.onlyMine=false;App.renderCurrentPage();">Semua Tugas</button>
             <select class="form-control" style="width:180px;height:32px;padding:4px 8px;" onchange="TasksView.filterProject=this.value;App.renderCurrentPage();">
-              <option value="">Semua Project</option>
+              <option value="">Semua Proyek</option>
               ${projects.map(function(p){ return `<option value="${p.project_id}" ${TasksView.filterProject===p.project_id?'selected':''}>${UI.escapeHtml(p.project_name)}</option>`; }).join('')}
             </select>
           </div>
           <div class="flex items-center gap-2">
-            <button class="btn btn-sm ${this.viewMode==='kanban'?'btn-primary':'btn-ghost'}" onclick="TasksView.viewMode='kanban';App.renderCurrentPage();">Kanban</button>
-            <button class="btn btn-sm ${this.viewMode==='list'?'btn-primary':'btn-ghost'}" onclick="TasksView.viewMode='list';App.renderCurrentPage();">List</button>
-            <button class="btn btn-sm ${this.viewMode==='calendar'?'btn-primary':'btn-ghost'}" onclick="TasksView.viewMode='calendar';App.renderCurrentPage();">Calendar</button>
-            ${App.canManageTasks() ? `<button class="btn btn-primary btn-sm" onclick="TasksView.openCreateModal()">+ Buat Task</button>` : ''}
+            <button class="btn btn-sm ${this.viewMode==='kanban'?'btn-primary':'btn-ghost'}" onclick="TasksView.viewMode='kanban';App.renderCurrentPage();">Papan Kanban</button>
+            <button class="btn btn-sm ${this.viewMode==='list'?'btn-primary':'btn-ghost'}" onclick="TasksView.viewMode='list';App.renderCurrentPage();">Daftar</button>
+            <button class="btn btn-sm ${this.viewMode==='calendar'?'btn-primary':'btn-ghost'}" onclick="TasksView.viewMode='calendar';App.renderCurrentPage();">Kalender</button>
+            ${App.canManageTasks() ? `<button class="btn btn-primary btn-sm" onclick="TasksView.openCreateModal()">+ Buat Tugas</button>` : ''}
           </div>
         </div>
       `;
@@ -59,7 +59,7 @@
                ondragleave="this.classList.remove('drag-over');"
                ondrop="TasksView.handleDrop(event, '${status}', this)">
             <div class="flex justify-between items-center mb-1">
-              <span class="font-bold text-sm">${UI.escapeHtml(status)}</span>
+              <span class="font-bold text-sm">${UI.escapeHtml(UI.STATUS_LABELS[status] || status)}</span>
               <span class="badge badge-gray">${colTasks.length}</span>
             </div>
             ${colTasks.map(function(t) {
@@ -67,7 +67,7 @@
                 <div class="kanban-card" draggable="true" ondragstart="event.dataTransfer.setData('text/plain', '${t.task_id}')" onclick="TasksView.openDetailModal('${t.task_id}')">
                   <div class="flex justify-between items-center mb-2">
                     ${UI.priorityBadge(t.priority)}
-                    ${t.is_overdue ? '<span class="badge badge-red">Overdue</span>' : ''}
+                    ${t.is_overdue ? '<span class="badge badge-red">Terlambat</span>' : ''}
                   </div>
                   <div class="font-semibold text-sm mb-1">${UI.escapeHtml(t.title)}</div>
                   <div class="text-xs text-muted mb-2">${UI.escapeHtml(t.project_name)}</div>
@@ -106,7 +106,7 @@
           <div class="table-wrap">
             <table>
               <thead>
-                <tr><th>Judul Task</th><th>Project</th><th>Assignee</th><th>Status</th><th>Prioritas</th><th>Progress</th><th>Deadline</th></tr>
+                <tr><th>Judul Tugas</th><th>Proyek</th><th>Penanggung Jawab</th><th>Status</th><th>Prioritas</th><th>Progres</th><th>Batas Waktu</th></tr>
               </thead>
               <tbody>
                 ${tasks.map(function(t) {

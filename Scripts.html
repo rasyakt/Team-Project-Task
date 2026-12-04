@@ -179,14 +179,14 @@
         btn.classList.toggle('active', btn.getAttribute('data-page') === page);
       });
       const titles = {
-        'dashboard': 'Dashboard',
-        'my-tasks': 'Tasks & Kanban',
-        'projects': 'Projects',
-        'worklogs': 'Daily Worklogs',
-        'team': 'Team Workspace & Virtual Office',
-        'issues': 'Issues & Blockers',
-        'reports': 'Reports & Analytics',
-        'settings': 'Settings & Administration'
+        'dashboard': 'Beranda',
+        'my-tasks': 'Tugas & Papan Kerja',
+        'projects': 'Daftar Proyek',
+        'worklogs': 'Laporan Harian',
+        'team': 'Ruang Tim & Kantor Virtual',
+        'issues': 'Kendala & Hambatan',
+        'reports': 'Laporan & Grafik',
+        'settings': 'Pengaturan'
       };
       document.getElementById('page-title').textContent = titles[page] || 'Dashboard';
       this.renderCurrentPage();

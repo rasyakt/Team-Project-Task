@@ -12,15 +12,15 @@
       const users = (bundle.users || []).filter(function(u) { return u.account_status === 'Active'; });
 
       const reportTypes = [
-        'Project Progress Report',
-        'Daily Activity Report',
-        'Weekly Activity Report',
-        'Monthly Activity Report',
-        'Task Completion Report',
-        'Overdue Task Report',
-        'Worklog Submission Report',
-        'Team Workload Report',
-        'Blocker & Issue Report'
+        { value: 'Project Progress Report', label: 'Laporan Progres Proyek' },
+        { value: 'Daily Activity Report', label: 'Laporan Aktivitas Harian' },
+        { value: 'Weekly Activity Report', label: 'Laporan Aktivitas Mingguan' },
+        { value: 'Monthly Activity Report', label: 'Laporan Aktivitas Bulanan' },
+        { value: 'Task Completion Report', label: 'Laporan Penyelesaian Tugas' },
+        { value: 'Overdue Task Report', label: 'Laporan Tugas Terlambat' },
+        { value: 'Worklog Submission Report', label: 'Laporan Pengiriman Worklog' },
+        { value: 'Team Workload Report', label: 'Laporan Beban Kerja Tim' },
+        { value: 'Blocker & Issue Report', label: 'Laporan Kendala & Hambatan' }
       ];
 
       setTimeout(function() { ReportsView.renderCharts(bundle); }, 30);
@@ -28,33 +28,33 @@
       return `
         <div class="grid-2 mb-4">
           <div class="card">
-            <div class="card-header"><span class="card-title">Progres Project (%)</span></div>
+            <div class="card-header"><span class="card-title">Progres Proyek (%)</span></div>
             <canvas id="chart-projects" height="190"></canvas>
           </div>
           <div class="card">
-            <div class="card-header"><span class="card-title">Distribusi Status Task</span></div>
+            <div class="card-header"><span class="card-title">Sebaran Status Tugas</span></div>
             <canvas id="chart-tasks" height="190"></canvas>
           </div>
         </div>
 
         <div class="card mb-4 no-print">
-          <div class="card-header"><span class="card-title">Generator Laporan</span></div>
+          <div class="card-header"><span class="card-title">Pembuat Laporan</span></div>
           <div class="grid-3">
             <div class="form-group">
               <label class="form-label">Jenis Laporan</label>
               <select id="rep-type" class="form-control">
-                ${reportTypes.map(function(rt){ return `<option>${rt}</option>`; }).join('')}
+                ${reportTypes.map(function(rt){ return `<option value="${rt.value}">${rt.label}</option>`; }).join('')}
               </select>
             </div>
             <div class="form-group">
-              <label class="form-label">Filter Project</label>
+              <label class="form-label">Saring Proyek</label>
               <select id="rep-proj" class="form-control">
-                <option value="">Semua Project</option>
+                <option value="">Semua Proyek</option>
                 ${projects.map(function(p){ return `<option value="${p.project_id}">${UI.escapeHtml(p.project_name)}</option>`; }).join('')}
               </select>
             </div>
             <div class="form-group">
-              <label class="form-label">Filter Anggota</label>
+              <label class="form-label">Saring Anggota</label>
               <select id="rep-user" class="form-control">
                 <option value="">Semua Anggota</option>
                 ${users.map(function(u){ return `<option value="${u.user_id}">${UI.escapeHtml(u.full_name)}</option>`; }).join('')}
@@ -66,8 +66,8 @@
             <div class="form-group"><label class="form-label">Sampai Tanggal</label><input id="rep-end" type="date" class="form-control" /></div>
             <div class="form-group" style="display:flex;align-items:flex-end;gap:8px;">
               <button class="btn btn-primary" onclick="ReportsView.generate()">Tampilkan Laporan</button>
-              <button class="btn btn-ghost" onclick="ReportsView.exportCsv()">Export CSV</button>
-              <button class="btn btn-ghost" onclick="window.print()">Print / PDF</button>
+              <button class="btn btn-ghost" onclick="ReportsView.exportCsv()">Unduh CSV</button>
+              <button class="btn btn-ghost" onclick="window.print()">Cetak / PDF</button>
             </div>
           </div>
         </div>

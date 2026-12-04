@@ -94,6 +94,42 @@
       return `<svg class="ui-icon" viewBox="0 0 24 24" width="${s}" height="${s}" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${body}</svg>`;
     },
 
+    STATUS_LABELS: {
+      'Backlog': 'Antrean',
+      'To Do': 'Belum Mulai',
+      'In Progress': 'Sedang Dikerjakan',
+      'In Review': 'Sedang Ditinjau',
+      'Blocked': 'Terhambat',
+      'Done': 'Selesai',
+      'Completed': 'Selesai',
+      'Cancelled': 'Dibatalkan',
+      'Planning': 'Perencanaan',
+      'Active': 'Aktif',
+      'Inactive': 'Nonaktif',
+      'On Hold': 'Ditunda',
+      'Not Submitted': 'Belum Lapor',
+      'Draft': 'Draf',
+      'Submitted': 'Terkirim',
+      'Reviewed': 'Disetujui',
+      'Returned for Revision': 'Perlu Revisi',
+      'Locked': 'Terkunci',
+      'Open': 'Terbuka',
+      'Investigating': 'Sedang Dicek',
+      'Resolved': 'Teratasi',
+      'Closed': 'Ditutup',
+      'Online / Available': 'Siap / Tersedia',
+      'Working': 'Sedang Bekerja',
+      'In Meeting': 'Sedang Rapat',
+      'On Break': 'Sedang Istirahat'
+    },
+
+    PRIORITY_LABELS: {
+      'Critical': 'Sangat Penting',
+      'High': 'Tinggi',
+      'Medium': 'Sedang',
+      'Low': 'Rendah'
+    },
+
     statusBadge: function(status) {
       const map = {
         'Done': 'badge-green',
@@ -120,10 +156,12 @@
         'Open': 'badge-red',
         'Cancelled': 'badge-gray',
         'Closed': 'badge-gray',
+        'Inactive': 'badge-gray',
         'Online / Available': 'badge-green'
       };
       const cls = map[status] || 'badge-gray';
-      return `<span class="badge ${cls}">${this.escapeHtml(status)}</span>`;
+      const label = this.STATUS_LABELS[status] || status;
+      return `<span class="badge ${cls}">${this.escapeHtml(label)}</span>`;
     },
 
     priorityBadge: function(priority) {
@@ -133,7 +171,8 @@
         'Medium': 'badge-blue',
         'Low': 'badge-gray'
       };
-      return `<span class="badge ${map[priority] || 'badge-gray'}">${this.escapeHtml(priority)}</span>`;
+      const label = this.PRIORITY_LABELS[priority] || priority;
+      return `<span class="badge ${map[priority] || 'badge-gray'}">${this.escapeHtml(label)}</span>`;
     },
 
     toast: function(message, type) {

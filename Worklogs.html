@@ -20,8 +20,8 @@
       const formHtml = `
         <div class="card mb-4">
           <div class="card-header">
-            <span class="card-title">Catat Daily Worklog</span>
-            <span class="text-xs text-muted">Zona waktu: Asia/Jakarta (WIB)</span>
+            <span class="card-title">Catat Laporan Harian</span>
+            <span class="text-xs text-muted">Zona waktu: WIB (Asia/Jakarta)</span>
           </div>
           <form onsubmit="WorklogsView.submitCreate(event)">
             <div class="grid-3">
@@ -30,16 +30,16 @@
                 <input id="wl-date" type="date" class="form-control" value="${bundle.today}" required />
               </div>
               <div class="form-group">
-                <label class="form-label">Project Terkait</label>
+                <label class="form-label">Proyek Terkait</label>
                 <select id="wl-proj" class="form-control">
-                  <option value="">-- Pilih Project --</option>
+                  <option value="">-- Pilih Proyek --</option>
                   ${projects.map(function(p){ return `<option value="${p.project_id}">${UI.escapeHtml(p.project_name)}</option>`; }).join('')}
                 </select>
               </div>
               <div class="form-group">
-                <label class="form-label">Task Terkait (Opsional)</label>
+                <label class="form-label">Tugas Terkait (Opsional)</label>
                 <select id="wl-task" class="form-control">
-                  <option value="">-- Pilih Task --</option>
+                  <option value="">-- Pilih Tugas --</option>
                   ${taskOptions.map(function(t){ return `<option value="${t.task_id}">${UI.escapeHtml(t.title)} (${UI.escapeHtml(t.project_name)})</option>`; }).join('')}
                 </select>
               </div>
@@ -89,8 +89,8 @@
             </div>
 
             <div class="flex gap-2">
-              <button type="submit" class="btn btn-primary" onclick="WorklogsView._submitMode='Submitted'">Kirim Worklog (Submitted)</button>
-              <button type="submit" class="btn btn-ghost" onclick="WorklogsView._submitMode='Draft'">Simpan Draft</button>
+              <button type="submit" class="btn btn-primary" onclick="WorklogsView._submitMode='Submitted'">Kirim Laporan</button>
+              <button type="submit" class="btn btn-ghost" onclick="WorklogsView._submitMode='Draft'">Simpan Draf</button>
             </div>
           </form>
         </div>
@@ -167,9 +167,9 @@
       return `
         ${formHtml}
         <div class="tabs">
-          <button class="tab-btn ${this.activeTab==='my-worklogs'?'active':''}" onclick="WorklogsView.activeTab='my-worklogs';App.renderCurrentPage();">Worklog Saya</button>
-          ${canReview || App.user.role === 'Manager' ? `<button class="tab-btn ${this.activeTab==='team-review'?'active':''}" onclick="WorklogsView.activeTab='team-review';App.renderCurrentPage();">Worklog Tim</button>` : ''}
-          <button class="tab-btn ${this.activeTab==='daily-status'?'active':''}" onclick="WorklogsView.activeTab='daily-status';App.renderCurrentPage();">Status Pengiriman Hari Ini</button>
+          <button class="tab-btn ${this.activeTab==='my-worklogs'?'active':''}" onclick="WorklogsView.activeTab='my-worklogs';App.renderCurrentPage();">Laporan Saya</button>
+          ${canReview || App.user.role === 'Manager' ? `<button class="tab-btn ${this.activeTab==='team-review'?'active':''}" onclick="WorklogsView.activeTab='team-review';App.renderCurrentPage();">Laporan Tim</button>` : ''}
+          <button class="tab-btn ${this.activeTab==='daily-status'?'active':''}" onclick="WorklogsView.activeTab='daily-status';App.renderCurrentPage();">Status Lapor Hari Ini</button>
         </div>
         ${listHtml}
       `;

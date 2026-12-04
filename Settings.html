@@ -55,8 +55,8 @@
             </div>
             <div class="flex justify-between items-center mb-4" style="padding:10px;background:var(--bg-secondary);border:1px solid var(--border-color);border-radius:8px;">
               <div>
-                <div class="font-semibold text-sm">Reduced Motion</div>
-                <div class="text-xs text-muted">Kurangi animasi karakter pixel &amp; transisi UI</div>
+                <div class="font-semibold text-sm">Kurangi Animasi</div>
+                <div class="text-xs text-muted">Kurangi animasi karakter &amp; transisi tampilan</div>
               </div>
               <button class="btn btn-ghost btn-sm" onclick="App.toggleReducedMotion()">
                 ${document.body.classList.contains('reduced-motion') ? 'Aktif (Matikan)' : 'Nonaktif (Aktifkan)'}
@@ -72,14 +72,14 @@
               </div>
             ` : ''}
 
-            <button class="btn btn-ghost btn-sm" onclick="SettingsView.loadAuditLogs()">Muat Audit Trail Terbaru</button>
+            <button class="btn btn-ghost btn-sm" onclick="SettingsView.loadAuditLogs()">Lihat Riwayat Aktivitas</button>
           </div>
         </div>
 
         ${isAdmin ? `
           <div class="card mb-4">
             <div class="card-header">
-              <span class="card-title">User &amp; Role Management (${users.length})</span>
+              <span class="card-title">Kelola Pengguna &amp; Peran (${users.length})</span>
               <button class="btn btn-primary btn-sm" onclick="SettingsView.openCreateUserModal()">+ Tambah Pengguna</button>
             </div>
             <div class="table-wrap">

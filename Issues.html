@@ -15,17 +15,17 @@
       return `
         <div class="flex justify-between items-center mb-4" style="flex-wrap:wrap;gap:10px;">
           <div>
-            <h3 style="font-size:18px;font-weight:800;">Issue &amp; Blocker Management</h3>
-            <div class="text-xs text-muted">Dokumentasikan dan tindaklanjuti hambatan pekerjaan secara terstruktur.</div>
+            <h3 style="font-size:18px;font-weight:800;">Daftar Kendala &amp; Hambatan</h3>
+            <div class="text-xs text-muted">Catat dan tindaklanjuti hambatan pekerjaan tim secara terstruktur.</div>
           </div>
           <div class="flex gap-2">
-            <select class="form-control" style="width:160px;height:34px;padding:4px 8px;" onchange="IssuesView.filterStatus=this.value;App.renderCurrentPage();">
+            <select class="form-control" style="width:170px;height:34px;padding:4px 8px;" onchange="IssuesView.filterStatus=this.value;App.renderCurrentPage();">
               <option value="">Semua Status</option>
               ${['Open','Investigating','In Progress','Resolved','Closed'].map(function(s){
-                return `<option ${IssuesView.filterStatus===s?'selected':''}>${s}</option>`;
+                return `<option value="${s}" ${IssuesView.filterStatus===s?'selected':''}>${UI.escapeHtml(UI.STATUS_LABELS[s] || s)}</option>`;
               }).join('')}
             </select>
-            <button class="btn btn-primary btn-sm" onclick="IssuesView.openCreateModal()">+ Laporkan Blocker</button>
+            <button class="btn btn-primary btn-sm" onclick="IssuesView.openCreateModal()">+ Laporkan Kendala</button>
           </div>
         </div>
 
@@ -33,7 +33,7 @@
           <div class="table-wrap">
             <table>
               <thead>
-                <tr><th>Judul Kendala</th><th>Project</th><th>Pelapor</th><th>Urgensi</th><th>Status</th><th>Resolver</th><th>Aksi</th></tr>
+                <tr><th>Judul Kendala</th><th>Proyek</th><th>Pelapor</th><th>Tingkat Mendesak</th><th>Status</th><th>Penangan</th><th>Aksi</th></tr>
               </thead>
               <tbody>
                 ${issues.map(function(i) {
