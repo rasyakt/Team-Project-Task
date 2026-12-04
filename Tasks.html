@@ -1,0 +1,289 @@
+<script>
+  /**
+   * Tasks.html
+   * My Tasks & All Tasks: Kanban Board (Drag & Drop), List View, Calendar View, Task Detail Modal.
+   */
+  const TasksView = {
+    viewMode: 'kanban', // kanban | list | calendar
+    filterProject: '',
+    filterStatus: '',
+    onlyMine: true,
+
+    render: function(bundle) {
+      const projects = bundle.projects || [];
+      let tasks = bundle.tasks || [];
+      const q = (App.searchQuery || '').toLowerCase();
+
+      tasks = tasks.filter(function(t) {
+        if (TasksView.onlyMine && t.assignee_id !== App.user.user_id) return false;
+        if (TasksView.filterProject && t.project_id !== TasksView.filterProject) return false;
+        if (TasksView.filterStatus && t.status !== TasksView.filterStatus) return false;
+        if (q && (t.title + ' ' + t.project_name + ' ' + t.assignee_name).toLowerCase().indexOf(q) === -1) return false;
+        return true;
+      });
+
+      const toolbar = `
+        <div class="flex justify-between items-center mb-4" style="flex-wrap:wrap;gap:10px;">
+          <div class="flex items-center gap-2" style="flex-wrap:wrap;">
+            <button class="btn btn-sm ${this.onlyMine ? 'btn-primary' : 'btn-ghost'}" onclick="TasksView.onlyMine=true;App.renderCurrentPage();">Task Saya</button>
+            <button class="btn btn-sm ${!this.onlyMine ? 'btn-primary' : 'btn-ghost'}" onclick="TasksView.onlyMine=false;App.renderCurrentPage();">Semua Task</button>
+            <select class="form-control" style="width:180px;height:32px;padding:4px 8px;" onchange="TasksView.filterProject=this.value;App.renderCurrentPage();">
+              <option value="">Semua Project</option>
+              ${projects.map(function(p){ return `<option value="${p.project_id}" ${TasksView.filterProject===p.project_id?'selected':''}>${UI.escapeHtml(p.project_name)}</option>`; }).join('')}
+            </select>
+          </div>
+          <div class="flex items-center gap-2">
+            <button class="btn btn-sm ${this.viewMode==='kanban'?'btn-primary':'btn-ghost'}" onclick="TasksView.viewMode='kanban';App.renderCurrentPage();">Kanban</button>
+            <button class="btn btn-sm ${this.viewMode==='list'?'btn-primary':'btn-ghost'}" onclick="TasksView.viewMode='list';App.renderCurrentPage();">List</button>
+            <button class="btn btn-sm ${this.viewMode==='calendar'?'btn-primary':'btn-ghost'}" onclick="TasksView.viewMode='calendar';App.renderCurrentPage();">Calendar</button>
+            ${App.canManageTasks() ? `<button class="btn btn-primary btn-sm" onclick="TasksView.openCreateModal()">+ Buat Task</button>` : ''}
+          </div>
+        </div>
+      `;
+
+      let content = '';
+      if (this.viewMode === 'kanban') content = this.renderKanban(tasks);
+      else if (this.viewMode === 'list') content = this.renderList(tasks);
+      else content = this.renderCalendar(tasks);
+
+      return toolbar + content;
+    },
+
+    renderKanban: function(tasks) {
+      const cols = ['Backlog', 'To Do', 'In Progress', 'In Review', 'Blocked', 'Done'];
+      return `<div class="kanban-board">` + cols.map(function(status) {
+        const colTasks = tasks.filter(function(t) { return t.status === status; });
+        return `
+          <div class="kanban-col"
+               ondragover="event.preventDefault();this.classList.add('drag-over');"
+               ondragleave="this.classList.remove('drag-over');"
+               ondrop="TasksView.handleDrop(event, '${status}', this)">
+            <div class="flex justify-between items-center mb-1">
+              <span class="font-bold text-sm">${UI.escapeHtml(status)}</span>
+              <span class="badge badge-gray">${colTasks.length}</span>
+            </div>
+            ${colTasks.map(function(t) {
+              return `
+                <div class="kanban-card" draggable="true" ondragstart="event.dataTransfer.setData('text/plain', '${t.task_id}')" onclick="TasksView.openDetailModal('${t.task_id}')">
+                  <div class="flex justify-between items-center mb-2">
+                    ${UI.priorityBadge(t.priority)}
+                    ${t.is_overdue ? '<span class="badge badge-red">Overdue</span>' : ''}
+                  </div>
+                  <div class="font-semibold text-sm mb-1">${UI.escapeHtml(t.title)}</div>
+                  <div class="text-xs text-muted mb-2">${UI.escapeHtml(t.project_name)}</div>
+                  <div class="pixel-progress mb-2"><div class="pixel-progress-fill ${t.progress===100?'success':''}" style="width:${t.progress}%;"></div></div>
+                  <div class="flex justify-between items-center text-xs text-muted">
+                    <span>${UI.escapeHtml(t.assignee_name)}</span>
+                    <span>${UI.escapeHtml(t.due_date || '-')}</span>
+                  </div>
+                </div>
+              `;
+            }).join('') || '<div class="text-xs text-muted" style="padding:8px 0;">Kosong</div>'}
+          </div>
+        `;
+      }).join('') + `</div>`;
+    },
+
+    handleDrop: async function(e, newStatus, colEl) {
+      e.preventDefault();
+      colEl.classList.remove('drag-over');
+      const taskId = e.dataTransfer.getData('text/plain');
+      if (!taskId) return;
+      const task = App.bundle.tasks.filter(function(t) { return t.task_id === taskId; })[0];
+      if (!task || task.status === newStatus) return;
+
+      if (newStatus === 'Done' && !task.work_result) {
+        this.openDetailModal(taskId, 'Done');
+        UI.toast('Lengkapi keterangan hasil pekerjaan (work result) sebelum menandai Done.', 'info');
+        return;
+      }
+      await App.callServer('apiUpdateTask', [App.token, taskId, { status: newStatus }], 'Status task diubah ke ' + newStatus);
+    },
+
+    renderList: function(tasks) {
+      return `
+        <div class="card">
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>Judul Task</th><th>Project</th><th>Assignee</th><th>Status</th><th>Prioritas</th><th>Progress</th><th>Deadline</th></tr>
+              </thead>
+              <tbody>
+                ${tasks.map(function(t) {
+                  return `<tr style="cursor:pointer;" onclick="TasksView.openDetailModal('${t.task_id}')">
+                    <td class="font-semibold">${UI.escapeHtml(t.title)} ${t.is_overdue ? '<span class="badge badge-red">Overdue</span>' : ''}</td>
+                    <td>${UI.escapeHtml(t.project_name)}</td>
+                    <td>${UI.escapeHtml(t.assignee_name)}</td>
+                    <td>${UI.statusBadge(t.status)}</td>
+                    <td>${UI.priorityBadge(t.priority)}</td>
+                    <td>${t.progress}%</td>
+                    <td>${UI.escapeHtml(t.due_date || '-')}</td>
+                  </tr>`;
+                }).join('') || '<tr><td colspan="7" class="text-muted">Tidak ada task.</td></tr>'}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    },
+
+    renderCalendar: function(tasks) {
+      const byDate = {};
+      tasks.forEach(function(t) {
+        const d = t.due_date || 'Tanpa Deadline';
+        if (!byDate[d]) byDate[d] = [];
+        byDate[d].push(t);
+      });
+      const dates = Object.keys(byDate).sort();
+      return `
+        <div class="grid-3">
+          ${dates.map(function(d) {
+            return `
+              <div class="card">
+                <div class="card-header">
+                  <span class="font-bold">${UI.escapeHtml(d)}</span>
+                  <span class="badge badge-blue">${byDate[d].length} task</span>
+                </div>
+                ${byDate[d].map(function(t) {
+                  return `<div style="padding:8px 0;border-bottom:1px solid var(--border-color);cursor:pointer;" onclick="TasksView.openDetailModal('${t.task_id}')">
+                    <div class="font-semibold text-sm">${UI.escapeHtml(t.title)}</div>
+                    <div class="flex justify-between text-xs text-muted mt-1">
+                      <span>${UI.escapeHtml(t.assignee_name)}</span>
+                      ${UI.statusBadge(t.status)}
+                    </div>
+                  </div>`;
+                }).join('')}
+              </div>
+            `;
+          }).join('') || '<div class="card text-muted">Tidak ada deadline task.</div>'}
+        </div>
+      `;
+    },
+
+    openCreateModal: function(defaultProjectId) {
+      const projects = App.bundle.projects || [];
+      const users = (App.bundle.users || []).filter(function(u) { return u.account_status === 'Active'; });
+      UI.openModal('Buat Task Baru', `
+        <form onsubmit="TasksView.submitCreate(event)">
+          <div class="form-group"><label class="form-label">Project</label>
+            <select id="t-proj" class="form-control" required>
+              ${projects.map(function(p){ return `<option value="${p.project_id}" ${defaultProjectId===p.project_id?'selected':''}>${UI.escapeHtml(p.project_name)}</option>`; }).join('')}
+            </select>
+          </div>
+          <div class="form-group"><label class="form-label">Judul Task</label><input id="t-title" class="form-control" required /></div>
+          <div class="grid-2">
+            <div class="form-group"><label class="form-label">Assignee</label>
+              <select id="t-assignee" class="form-control" required>
+                ${users.map(function(u){ return `<option value="${u.user_id}">${UI.escapeHtml(u.full_name)}</option>`; }).join('')}
+              </select>
+            </div>
+            <div class="form-group"><label class="form-label">Prioritas</label>
+              <select id="t-prio" class="form-control"><option>Medium</option><option>High</option><option>Critical</option><option>Low</option></select>
+            </div>
+          </div>
+          <div class="grid-2">
+            <div class="form-group"><label class="form-label">Deadline</label><input id="t-due" type="date" class="form-control" /></div>
+            <div class="form-group"><label class="form-label">Estimasi Jam</label><input id="t-est" type="number" min="0" step="0.5" class="form-control" value="4" /></div>
+          </div>
+          <div class="form-group"><label class="form-label">Deskripsi</label><textarea id="t-desc" class="form-control"></textarea></div>
+          <button type="submit" class="btn btn-primary w-full">Simpan Task</button>
+        </form>
+      `);
+    },
+
+    submitCreate: async function(e) {
+      e.preventDefault();
+      await App.callServer('apiCreateTask', [App.token, {
+        project_id: document.getElementById('t-proj').value,
+        title: document.getElementById('t-title').value,
+        assignee_id: document.getElementById('t-assignee').value,
+        priority: document.getElementById('t-prio').value,
+        due_date: document.getElementById('t-due').value,
+        estimated_hours: document.getElementById('t-est').value,
+        description: document.getElementById('t-desc').value
+      }], 'Task berhasil dibuat!');
+      UI.closeModal();
+    },
+
+    openDetailModal: function(taskId, forceStatus) {
+      const t = (App.bundle.tasks || []).filter(function(x) { return x.task_id === taskId; })[0];
+      if (!t) return;
+      const canEdit = App.canManageTasks() || t.assignee_id === App.user.user_id;
+      const statusVal = forceStatus || t.status;
+
+      UI.openModal('Detail Task', `
+        <div class="mb-3 flex justify-between items-center">
+          <span class="badge badge-blue">${UI.escapeHtml(t.project_name)}</span>
+          ${UI.priorityBadge(t.priority)}
+        </div>
+        <h4 class="font-bold mb-2" style="font-size:16px;">${UI.escapeHtml(t.title)}</h4>
+        <p class="text-sm text-muted mb-3">${UI.escapeHtml(t.description || '-')}</p>
+
+        <form onsubmit="TasksView.submitUpdate(event, '${t.task_id}')">
+          <div class="grid-2">
+            <div class="form-group"><label class="form-label">Status</label>
+              <select id="td-status" class="form-control" ${canEdit ? '' : 'disabled'}>
+                ${['Backlog','To Do','In Progress','In Review','Blocked','Done','Cancelled'].map(function(s){
+                  return `<option ${statusVal===s?'selected':''}>${s}</option>`;
+                }).join('')}
+              </select>
+            </div>
+            <div class="form-group"><label class="form-label">Progress (%)</label>
+              <input id="td-prog" type="number" min="0" max="100" class="form-control" value="${t.progress}" ${canEdit ? '' : 'disabled'} />
+            </div>
+          </div>
+          <div class="form-group"><label class="form-label">Hasil Pekerjaan (Wajib untuk status Done)</label>
+            <textarea id="td-result" class="form-control" ${canEdit ? '' : 'disabled'}>${UI.escapeHtml(t.work_result || '')}</textarea>
+          </div>
+          <div class="form-group"><label class="form-label">Link Lampiran (Opsional)</label>
+            <input id="td-att" type="url" class="form-control" value="${UI.escapeHtml(t.attachment_url || '')}" placeholder="https://..." ${canEdit ? '' : 'disabled'} />
+          </div>
+          ${canEdit ? `<div class="flex gap-2 mb-4">
+            <button type="submit" class="btn btn-primary" style="flex:1;">Simpan Perubahan</button>
+            ${App.canManageTasks() ? `<button type="button" class="btn btn-danger" onclick="TasksView.deleteTask('${t.task_id}')">Hapus</button>` : ''}
+          </div>` : ''}
+        </form>
+
+        <div style="border-top:1px solid var(--border-color);padding-top:12px;">
+          <div class="font-bold text-sm mb-2">Komentar (${t.comments.length})</div>
+          <div style="max-height:150px;overflow-y:auto;margin-bottom:10px;">
+            ${t.comments.map(function(c) {
+              return `<div style="padding:6px 0;border-bottom:1px solid var(--border-color);">
+                <div class="text-xs font-semibold">${UI.escapeHtml(c.user_name)} <span class="text-muted">• ${UI.escapeHtml((c.created_at||'').substring(0,10))}</span></div>
+                <div class="text-sm">${UI.escapeHtml(c.content)}</div>
+              </div>`;
+            }).join('') || '<div class="text-xs text-muted">Belum ada komentar.</div>'}
+          </div>
+          <form onsubmit="TasksView.submitComment(event, '${t.task_id}')" class="flex gap-2">
+            <input id="td-comment" class="form-control" placeholder="Tulis komentar..." required />
+            <button type="submit" class="btn btn-ghost btn-sm">Kirim</button>
+          </form>
+        </div>
+      `);
+    },
+
+    submitUpdate: async function(e, taskId) {
+      e.preventDefault();
+      await App.callServer('apiUpdateTask', [App.token, taskId, {
+        status: document.getElementById('td-status').value,
+        progress: document.getElementById('td-prog').value,
+        work_result: document.getElementById('td-result').value,
+        attachment_url: document.getElementById('td-att').value
+      }], 'Task berhasil diperbarui!');
+      UI.closeModal();
+    },
+
+    deleteTask: async function(taskId) {
+      if (!confirm('Yakin ingin menghapus task ini?')) return;
+      await App.callServer('apiDeleteTask', [App.token, taskId], 'Task dihapus.');
+      UI.closeModal();
+    },
+
+    submitComment: async function(e, taskId) {
+      e.preventDefault();
+      const input = document.getElementById('td-comment');
+      await App.callServer('apiAddTaskComment', [App.token, taskId, input.value], 'Komentar ditambahkan.');
+      this.openDetailModal(taskId);
+    }
+  };
+</script>

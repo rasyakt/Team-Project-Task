@@ -1,0 +1,255 @@
+<script>
+  /**
+   * Scripts.html
+   * State Management, Router, dan Wrapper google.script.run.
+   */
+  const App = {
+    token: localStorage.getItem('HCS_TOKEN') || '',
+    user: null,
+    bundle: null,
+    currentPage: 'dashboard',
+    searchQuery: '',
+
+    init: async function() {
+      if (localStorage.getItem('HCS_REDUCED_MOTION') === 'true') {
+        document.body.classList.add('reduced-motion');
+      }
+      this.setLoading(true, 'Menghubungkan ke LEN HCS Project Hub...');
+      try {
+        const res = await this.runGas('apiGetAuthBootstrap', [this.token]);
+        if (res.success && res.data && res.data.authenticated) {
+          this.token = res.data.token;
+          localStorage.setItem('HCS_TOKEN', this.token);
+          this.user = res.data.user;
+          await this.enterApp();
+        } else {
+          this.showLogin(res.data || {});
+        }
+      } catch (err) {
+        UI.toast(err.message || 'Gagal memuat aplikasi', 'error');
+        this.showLogin({});
+      } finally {
+        this.setLoading(false);
+      }
+    },
+
+    runGas: function(fnName, args) {
+      return new Promise(function(resolve, reject) {
+        const runner = google.script.run
+          .withSuccessHandler(function(res) { resolve(res); })
+          .withFailureHandler(function(err) { reject(err); });
+        runner[fnName].apply(runner, args || []);
+      });
+    },
+
+    callServerRaw: async function(fnName, args) {
+      this.setLoading(true, 'Memproses...');
+      try {
+        const res = await this.runGas(fnName, args);
+        if (!res.success) {
+          UI.toast(res.message || 'Terjadi kesalahan', 'error');
+        }
+        return res;
+      } catch (err) {
+        UI.toast(err.message || 'Gagal menghubungi server', 'error');
+        return null;
+      } finally {
+        this.setLoading(false);
+      }
+    },
+
+    callServer: async function(fnName, args, successMsg) {
+      const res = await this.callServerRaw(fnName, args);
+      if (res && res.success) {
+        if (successMsg) UI.toast(successMsg, 'success');
+        await this.refreshData();
+      }
+      return res;
+    },
+
+    setLoading: function(show, text) {
+      const el = document.getElementById('loading-overlay');
+      if (text) document.getElementById('loading-text').textContent = text;
+      el.classList.toggle('hidden', !show);
+    },
+
+    showLogin: function(bootstrap) {
+      document.getElementById('app-shell').classList.add('hidden');
+      document.getElementById('login-screen').classList.remove('hidden');
+
+      if (bootstrap.googleEmail) {
+        document.getElementById('login-email').value = bootstrap.googleEmail;
+      }
+
+      const demoBox = document.getElementById('demo-accounts-box');
+      const demoList = document.getElementById('demo-accounts-list');
+      const accounts = bootstrap.demoAccounts || [];
+      if (accounts.length > 0) {
+        demoBox.classList.remove('hidden');
+        demoList.innerHTML = accounts.map(function(acc) {
+          return `
+            <button type="button" class="demo-account-btn" onclick="App.quickLogin('${UI.escapeHtml(acc.email)}')">
+              <div class="flex items-center gap-2">
+                ${UI.renderPixelAvatar(acc.character_id, 'Online / Available', 32)}
+                <div>
+                  <div class="font-semibold text-sm">${UI.escapeHtml(acc.full_name)}</div>
+                  <div class="text-xs text-muted">${UI.escapeHtml(acc.email)}</div>
+                </div>
+              </div>
+              <span class="badge badge-blue">${UI.escapeHtml(acc.role)}</span>
+            </button>
+          `;
+        }).join('');
+      } else {
+        demoBox.classList.add('hidden');
+      }
+    },
+
+    handleLoginSubmit: async function(e) {
+      e.preventDefault();
+      await this.quickLogin(document.getElementById('login-email').value);
+    },
+
+    quickLogin: async function(email) {
+      const res = await this.callServerRaw('apiLoginByEmail', [email]);
+      if (res && res.success) {
+        this.token = res.data.token;
+        this.user = res.data.user;
+        localStorage.setItem('HCS_TOKEN', this.token);
+        await this.enterApp();
+        UI.toast('Selamat datang, ' + this.user.full_name, 'success');
+      }
+    },
+
+    logout: async function() {
+      await this.runGas('apiLogout', [this.token]);
+      localStorage.removeItem('HCS_TOKEN');
+      this.token = '';
+      this.user = null;
+      this.bundle = null;
+      location.reload();
+    },
+
+    enterApp: async function() {
+      document.getElementById('login-screen').classList.add('hidden');
+      document.getElementById('app-shell').classList.remove('hidden');
+      this.syncUserHeader();
+      await this.refreshData();
+    },
+
+    syncUserHeader: function() {
+      if (!this.user) return;
+      document.getElementById('sidebar-user-name').textContent = this.user.full_name;
+      document.getElementById('sidebar-user-role').textContent = this.user.role + ' • ' + this.user.position;
+      document.getElementById('topbar-user-short').textContent = this.user.full_name.split(' ')[0];
+      document.getElementById('topbar-avatar').innerHTML = UI.renderPixelAvatar(this.user.character_id, this.user.work_status, 24);
+    },
+
+    refreshData: async function() {
+      const res = await this.callServerRaw('apiGetDashboardBundle', [this.token]);
+      if (res && res.success) {
+        this.bundle = res.data;
+        document.getElementById('topbar-date').textContent = res.data.today + ' WIB';
+        this.renderNotifications();
+        this.renderCurrentPage();
+      }
+    },
+
+    navigate: function(page) {
+      this.currentPage = page;
+      this.toggleSidebar(false);
+      document.querySelectorAll('.nav-item').forEach(function(btn) {
+        btn.classList.toggle('active', btn.getAttribute('data-page') === page);
+      });
+      const titles = {
+        'dashboard': 'Dashboard',
+        'my-tasks': 'Tasks & Kanban',
+        'projects': 'Projects',
+        'worklogs': 'Daily Worklogs',
+        'team': 'Team Workspace & Virtual Office',
+        'issues': 'Issues & Blockers',
+        'reports': 'Reports & Analytics',
+        'settings': 'Settings & Administration'
+      };
+      document.getElementById('page-title').textContent = titles[page] || 'Dashboard';
+      this.renderCurrentPage();
+    },
+
+    openProjectDetail: function(projectId) {
+      ProjectsView.selectedProjectId = projectId;
+      ProjectsView.activeTab = 'overview';
+      this.navigate('projects');
+    },
+
+    renderCurrentPage: function() {
+      if (!this.bundle) return;
+      const container = document.getElementById('main-content');
+      const p = this.currentPage;
+      if (p === 'dashboard') container.innerHTML = DashboardView.render(this.bundle);
+      else if (p === 'my-tasks') container.innerHTML = TasksView.render(this.bundle);
+      else if (p === 'projects') container.innerHTML = ProjectsView.render(this.bundle);
+      else if (p === 'worklogs') container.innerHTML = WorklogsView.render(this.bundle);
+      else if (p === 'team') container.innerHTML = TeamView.render(this.bundle);
+      else if (p === 'issues') container.innerHTML = IssuesView.render(this.bundle);
+      else if (p === 'reports') container.innerHTML = ReportsView.render(this.bundle);
+      else if (p === 'settings') container.innerHTML = SettingsView.render(this.bundle);
+    },
+
+    handleGlobalSearch: function(val) {
+      this.searchQuery = val || '';
+      if (['projects', 'my-tasks'].indexOf(this.currentPage) !== -1) {
+        this.renderCurrentPage();
+      }
+    },
+
+    toggleSidebar: function(open) {
+      document.getElementById('sidebar').classList.toggle('open', open);
+      document.getElementById('sidebar-overlay').classList.toggle('open', open);
+    },
+
+    toggleNotifications: function() {
+      document.getElementById('notif-dropdown').classList.toggle('hidden');
+    },
+
+    renderNotifications: function() {
+      const list = (this.bundle && this.bundle.notifications) || [];
+      const unread = list.filter(function(n) { return n.is_read !== 'true'; }).length;
+      const badge = document.getElementById('notif-badge');
+      badge.textContent = unread;
+      badge.classList.toggle('hidden', unread === 0);
+
+      document.getElementById('notif-list').innerHTML = list.length === 0
+        ? '<div class="text-xs text-muted">Belum ada notifikasi.</div>'
+        : list.map(function(n) {
+            return `<div style="padding:8px;border-bottom:1px solid var(--border-color);opacity:${n.is_read==='true'?'0.6':'1'};">
+              <div class="font-semibold text-xs">${UI.escapeHtml(n.title)}</div>
+              <div class="text-xs text-muted">${UI.escapeHtml(n.message)}</div>
+            </div>`;
+          }).join('');
+    },
+
+    markAllNotificationsRead: async function() {
+      await this.callServer('apiMarkNotificationRead', [this.token, 'ALL'], 'Semua notifikasi ditandai sudah dibaca.');
+    },
+
+    toggleReducedMotion: function() {
+      const active = document.body.classList.toggle('reduced-motion');
+      localStorage.setItem('HCS_REDUCED_MOTION', active ? 'true' : 'false');
+      this.renderCurrentPage();
+    },
+
+    canManageProjects: function() {
+      return this.user && (this.user.role === 'Admin' || this.user.role === 'Team Leader');
+    },
+    canManageTasks: function() {
+      return this.user && (this.user.role === 'Admin' || this.user.role === 'Team Leader');
+    },
+    canReviewWorklog: function() {
+      return this.user && (this.user.role === 'Admin' || this.user.role === 'Team Leader');
+    }
+  };
+
+  window.addEventListener('DOMContentLoaded', function() {
+    App.init();
+  });
+</script>

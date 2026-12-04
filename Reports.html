@@ -1,0 +1,188 @@
+<script>
+  /**
+   * Reports.html
+   * Reports & Analytics: Chart.js, 9 Jenis Laporan, Filter, Export CSV & Print/PDF.
+   */
+  const ReportsView = {
+    lastReport: null,
+    charts: [],
+
+    render: function(bundle) {
+      const projects = bundle.projects || [];
+      const users = (bundle.users || []).filter(function(u) { return u.account_status === 'Active'; });
+
+      const reportTypes = [
+        'Project Progress Report',
+        'Daily Activity Report',
+        'Weekly Activity Report',
+        'Monthly Activity Report',
+        'Task Completion Report',
+        'Overdue Task Report',
+        'Worklog Submission Report',
+        'Team Workload Report',
+        'Blocker & Issue Report'
+      ];
+
+      setTimeout(function() { ReportsView.renderCharts(bundle); }, 30);
+
+      return `
+        <div class="grid-2 mb-4">
+          <div class="card">
+            <div class="card-header"><span class="card-title">Progres Project (%)</span></div>
+            <canvas id="chart-projects" height="190"></canvas>
+          </div>
+          <div class="card">
+            <div class="card-header"><span class="card-title">Distribusi Status Task</span></div>
+            <canvas id="chart-tasks" height="190"></canvas>
+          </div>
+        </div>
+
+        <div class="card mb-4 no-print">
+          <div class="card-header"><span class="card-title">Generator Laporan</span></div>
+          <div class="grid-3">
+            <div class="form-group">
+              <label class="form-label">Jenis Laporan</label>
+              <select id="rep-type" class="form-control">
+                ${reportTypes.map(function(rt){ return `<option>${rt}</option>`; }).join('')}
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Filter Project</label>
+              <select id="rep-proj" class="form-control">
+                <option value="">Semua Project</option>
+                ${projects.map(function(p){ return `<option value="${p.project_id}">${UI.escapeHtml(p.project_name)}</option>`; }).join('')}
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Filter Anggota</label>
+              <select id="rep-user" class="form-control">
+                <option value="">Semua Anggota</option>
+                ${users.map(function(u){ return `<option value="${u.user_id}">${UI.escapeHtml(u.full_name)}</option>`; }).join('')}
+              </select>
+            </div>
+          </div>
+          <div class="grid-3">
+            <div class="form-group"><label class="form-label">Dari Tanggal</label><input id="rep-start" type="date" class="form-control" /></div>
+            <div class="form-group"><label class="form-label">Sampai Tanggal</label><input id="rep-end" type="date" class="form-control" /></div>
+            <div class="form-group" style="display:flex;align-items:flex-end;gap:8px;">
+              <button class="btn btn-primary" onclick="ReportsView.generate()">Tampilkan Laporan</button>
+              <button class="btn btn-ghost" onclick="ReportsView.exportCsv()">Export CSV</button>
+              <button class="btn btn-ghost" onclick="window.print()">Print / PDF</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="card" id="report-output-card">
+          ${this.renderReportTable()}
+        </div>
+      `;
+    },
+
+    renderReportTable: function() {
+      if (!this.lastReport) {
+        return '<div class="text-muted text-sm">Pilih jenis laporan lalu klik "Tampilkan Laporan" untuk melihat tabel dan mengekspor data.</div>';
+      }
+      const r = this.lastReport;
+      return `
+        <div class="card-header">
+          <span class="card-title">${UI.escapeHtml(r.report_type)}</span>
+          <span class="text-xs text-muted">${r.rows.length} baris • ${UI.escapeHtml((r.generated_at || '').substring(0, 16))} WIB</span>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr>${r.columns.map(function(c){ return `<th>${UI.escapeHtml(c)}</th>`; }).join('')}</tr></thead>
+            <tbody>
+              ${r.rows.map(function(row){
+                return `<tr>${row.map(function(cell){ return `<td>${UI.escapeHtml(cell)}</td>`; }).join('')}</tr>`;
+              }).join('') || `<tr><td colspan="${r.columns.length}" class="text-muted">Tidak ada data.</td></tr>`}
+            </tbody>
+          </table>
+        </div>
+      `;
+    },
+
+    generate: async function() {
+      const res = await App.callServerRaw('apiGenerateReport', [App.token, {
+        report_type: document.getElementById('rep-type').value,
+        project_id: document.getElementById('rep-proj').value,
+        user_id: document.getElementById('rep-user').value,
+        start_date: document.getElementById('rep-start').value,
+        end_date: document.getElementById('rep-end').value
+      }]);
+      if (res && res.success) {
+        this.lastReport = res.data;
+        document.getElementById('report-output-card').innerHTML = this.renderReportTable();
+      }
+    },
+
+    exportCsv: function() {
+      if (!this.lastReport) {
+        UI.toast('Tampilkan laporan terlebih dahulu sebelum export CSV.', 'info');
+        return;
+      }
+      const r = this.lastReport;
+      const escapeCsv = function(val) {
+        const s = String(val === undefined || val === null ? '' : val).replace(/"/g, '""');
+        return '"' + s + '"';
+      };
+      const lines = [r.columns.map(escapeCsv).join(',')].concat(
+        r.rows.map(function(row) { return row.map(escapeCsv).join(','); })
+      );
+      const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = r.report_type.toLowerCase().replace(/[^a-z0-9]+/g, '-') + '.csv';
+      a.click();
+      URL.revokeObjectURL(url);
+    },
+
+    renderCharts: function(bundle) {
+      if (typeof Chart === 'undefined') return;
+      this.charts.forEach(function(c) { try { c.destroy(); } catch (e) {} });
+      this.charts = [];
+
+      const pCanvas = document.getElementById('chart-projects');
+      const tCanvas = document.getElementById('chart-tasks');
+      if (!pCanvas || !tCanvas) return;
+
+      const projects = bundle.projects || [];
+      this.charts.push(new Chart(pCanvas, {
+        type: 'bar',
+        data: {
+          labels: projects.map(function(p) { return p.project_code || p.project_name; }),
+          datasets: [{
+            label: 'Progress (%)',
+            data: projects.map(function(p) { return p.progress; }),
+            backgroundColor: '#3B82F6',
+            borderRadius: 6
+          }]
+        },
+        options: {
+          plugins: { legend: { display: false } },
+          scales: {
+            y: { beginAtZero: true, max: 100, ticks: { color: '#94A3B8' }, grid: { color: 'rgba(148,163,184,0.1)' } },
+            x: { ticks: { color: '#94A3B8' }, grid: { display: false } }
+          }
+        }
+      }));
+
+      const statuses = ['To Do', 'In Progress', 'In Review', 'Blocked', 'Done'];
+      const tasks = bundle.tasks || [];
+      this.charts.push(new Chart(tCanvas, {
+        type: 'doughnut',
+        data: {
+          labels: statuses,
+          datasets: [{
+            data: statuses.map(function(s) { return tasks.filter(function(t) { return t.status === s; }).length; }),
+            backgroundColor: ['#64748B', '#3B82F6', '#8B5CF6', '#EF4444', '#22C55E'],
+            borderWidth: 0
+          }]
+        },
+        options: {
+          plugins: { legend: { position: 'bottom', labels: { color: '#CBD5E1' } } }
+        }
+      }));
+    }
+  };
+</script>

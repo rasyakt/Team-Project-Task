@@ -1,0 +1,133 @@
+<script>
+  /**
+   * Components.html
+   * Komponen UI reusable: Pixel Character SVG, Status Badges, Modal, Toast.
+   */
+  const UI = {
+    CHARACTER_COLORS: {
+      'char-dev-blue': { body: '#3B82F6', visor: '#93C5FD', hair: '#1E293B' },
+      'char-lead-purple': { body: '#8B5CF6', visor: '#DDD6FE', hair: '#312E81' },
+      'char-qa-green': { body: '#22C55E', visor: '#BBF7D0', hair: '#064E3B' },
+      'char-ui-amber': { body: '#F59E0B', visor: '#FEF08A', hair: '#451A03' },
+      'char-ops-rose': { body: '#EF4444', visor: '#FECACA', hair: '#450A0A' },
+      'char-intern-cyan': { body: '#06B6D4', visor: '#A5F3FC', hair: '#164E63' }
+    },
+
+    escapeHtml: function(str) {
+      if (str === undefined || str === null) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    },
+
+    getAnimClass: function(workStatus) {
+      if (workStatus === 'Working') return 'anim-working';
+      if (workStatus === 'Completed') return 'anim-celebrate';
+      if (workStatus === 'Blocked') return 'anim-blocked';
+      return 'anim-idle';
+    },
+
+    renderPixelAvatar: function(characterId, workStatus, size) {
+      const palette = this.CHARACTER_COLORS[characterId] || this.CHARACTER_COLORS['char-dev-blue'];
+      const px = size || 48;
+      const anim = this.getAnimClass(workStatus || 'Online / Available');
+      const isBlocked = workStatus === 'Blocked';
+      const isWorking = workStatus === 'Working';
+      const isCelebrate = workStatus === 'Completed';
+
+      return `
+        <div class="${anim}" style="width:${px}px;height:${px}px;display:inline-flex;align-items:center;justify-content:center;position:relative;">
+          <svg viewBox="0 0 16 16" width="${px}" height="${px}" shape-rendering="crispEdges">
+            <!-- Rambut / Topi -->
+            <rect x="4" y="1" width="8" height="2" fill="${palette.hair}" />
+            <rect x="3" y="2" width="10" height="2" fill="${palette.hair}" />
+            <!-- Kepala (Roblox/Pixel style) -->
+            <rect x="4" y="4" width="8" height="5" fill="#FDE68A" />
+            <!-- Mata / Visor -->
+            <rect x="5" y="5" width="2" height="2" fill="#0F172A" />
+            <rect x="9" y="5" width="2" height="2" fill="#0F172A" />
+            <!-- Badan -->
+            <rect x="3" y="9" width="10" height="5" fill="${palette.body}" />
+            <rect x="5" y="10" width="6" height="3" fill="${palette.visor}" opacity="0.45" />
+            <!-- Tangan -->
+            <rect x="1" y="${isCelebrate ? '6' : '9'}" width="2" height="4" fill="#FDE68A" />
+            <rect x="13" y="${isCelebrate ? '6' : '9'}" width="2" height="4" fill="#FDE68A" />
+            <!-- Kaki -->
+            <rect x="4" y="14" width="3" height="2" fill="#1E293B" />
+            <rect x="9" y="14" width="3" height="2" fill="#1E293B" />
+            ${isWorking ? '<rect x="5" y="12" width="6" height="3" fill="#94A3B8" /><rect x="6" y="13" width="4" height="1" fill="#38BDF8" />' : ''}
+          </svg>
+          ${isBlocked ? '<span style="position:absolute;top:-4px;right:-4px;background:#EF4444;color:#fff;font-size:10px;font-weight:800;width:16px;height:16px;border-radius:50%;display:flex;align-items:center;justify-content:center;">!</span>' : ''}
+          ${isCelebrate ? '<span style="position:absolute;top:-5px;right:-4px;font-size:12px;">★</span>' : ''}
+        </div>
+      `;
+    },
+
+    statusBadge: function(status) {
+      const map = {
+        'Done': 'badge-green',
+        'Completed': 'badge-green',
+        'Reviewed': 'badge-green',
+        'Resolved': 'badge-green',
+        'Active': 'badge-blue',
+        'In Progress': 'badge-blue',
+        'Working': 'badge-blue',
+        'Submitted': 'badge-blue',
+        'In Review': 'badge-purple',
+        'Investigating': 'badge-purple',
+        'Locked': 'badge-purple',
+        'To Do': 'badge-gray',
+        'Backlog': 'badge-gray',
+        'Planning': 'badge-gray',
+        'Draft': 'badge-gray',
+        'Not Submitted': 'badge-amber',
+        'On Hold': 'badge-amber',
+        'In Meeting': 'badge-amber',
+        'On Break': 'badge-amber',
+        'Returned for Revision': 'badge-amber',
+        'Blocked': 'badge-red',
+        'Open': 'badge-red',
+        'Cancelled': 'badge-gray',
+        'Closed': 'badge-gray',
+        'Online / Available': 'badge-green'
+      };
+      const cls = map[status] || 'badge-gray';
+      return `<span class="badge ${cls}">${this.escapeHtml(status)}</span>`;
+    },
+
+    priorityBadge: function(priority) {
+      const map = {
+        'Critical': 'badge-red',
+        'High': 'badge-amber',
+        'Medium': 'badge-blue',
+        'Low': 'badge-gray'
+      };
+      return `<span class="badge ${map[priority] || 'badge-gray'}">${this.escapeHtml(priority)}</span>`;
+    },
+
+    toast: function(message, type) {
+      const container = document.getElementById('toast-container');
+      const el = document.createElement('div');
+      el.className = 'toast ' + (type || 'info');
+      el.textContent = message;
+      container.appendChild(el);
+      setTimeout(function() {
+        el.remove();
+      }, 3600);
+    },
+
+    openModal: function(title, bodyHtml) {
+      document.getElementById('modal-title').textContent = title;
+      document.getElementById('modal-body').innerHTML = bodyHtml;
+      document.getElementById('modal-backdrop').classList.remove('hidden');
+    },
+
+    closeModal: function() {
+      document.getElementById('modal-backdrop').classList.add('hidden');
+      document.getElementById('modal-body').innerHTML = '';
+    }
+  };
+</script>

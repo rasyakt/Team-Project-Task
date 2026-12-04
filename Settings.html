@@ -1,0 +1,186 @@
+<script>
+  /**
+   * Settings.html
+   * Profil & Pixel Character, Reduced Motion, Admin User Management, Database Info, & Audit Logs.
+   */
+  const SettingsView = {
+    auditLogs: null,
+    dbInfo: null,
+
+    render: function(bundle) {
+      const isAdmin = App.user.role === 'Admin';
+      const users = bundle.users || [];
+      const chars = [
+        { id: 'char-dev-blue', label: 'Byte (Blue)' },
+        { id: 'char-lead-purple', label: 'Nova (Purple)' },
+        { id: 'char-qa-green', label: 'Pixel (Green)' },
+        { id: 'char-ui-amber', label: 'Spark (Amber)' },
+        { id: 'char-ops-rose', label: 'Atlas (Rose)' },
+        { id: 'char-intern-cyan', label: 'Echo (Cyan)' }
+      ];
+
+      return `
+        <div class="grid-2 mb-4">
+          <div class="card">
+            <div class="card-header"><span class="card-title">Profil &amp; Pixel Character</span></div>
+            <form onsubmit="SettingsView.saveProfile(event)">
+              <div class="flex items-center gap-3 mb-3">
+                ${UI.renderPixelAvatar(App.user.character_id, App.user.work_status, 54)}
+                <div>
+                  <div class="font-bold">${UI.escapeHtml(App.user.full_name)}</div>
+                  <div class="text-xs text-muted">${UI.escapeHtml(App.user.email)} • ${UI.escapeHtml(App.user.role)}</div>
+                </div>
+              </div>
+              <div class="form-group"><label class="form-label">Nama Lengkap</label><input id="sp-name" class="form-control" value="${UI.escapeHtml(App.user.full_name)}" required /></div>
+              <div class="form-group"><label class="form-label">Jabatan / Posisi</label><input id="sp-pos" class="form-control" value="${UI.escapeHtml(App.user.position)}" /></div>
+              <div class="form-group"><label class="form-label">Pixel Character</label>
+                <select id="sp-char" class="form-control">
+                  ${chars.map(function(c){ return `<option value="${c.id}" ${App.user.character_id===c.id?'selected':''}>${c.label}</option>`; }).join('')}
+                </select>
+              </div>
+              <button type="submit" class="btn btn-primary">Simpan Profil</button>
+            </form>
+          </div>
+
+          <div class="card">
+            <div class="card-header"><span class="card-title">Preferensi Tampilan &amp; Database</span></div>
+            <div class="flex justify-between items-center mb-4" style="padding:10px;background:var(--bg-secondary);border-radius:8px;">
+              <div>
+                <div class="font-semibold text-sm">Reduced Motion</div>
+                <div class="text-xs text-muted">Kurangi animasi karakter pixel &amp; transisi UI</div>
+              </div>
+              <button class="btn btn-ghost btn-sm" onclick="App.toggleReducedMotion()">
+                ${document.body.classList.contains('reduced-motion') ? 'Aktif (Matikan)' : 'Nonaktif (Aktifkan)'}
+              </button>
+            </div>
+
+            ${isAdmin ? `
+              <div class="mb-3">
+                <button class="btn btn-ghost btn-sm" onclick="SettingsView.loadDbInfo()">Lihat Info Spreadsheet Database</button>
+                <div id="db-info-box" class="text-xs text-muted mt-2">
+                  ${this.dbInfo ? `Spreadsheet: <a href="${UI.escapeHtml(this.dbInfo.spreadsheet_url)}" target="_blank" style="color:#60A5FA;">${UI.escapeHtml(this.dbInfo.spreadsheet_name)}</a>` : ''}
+                </div>
+              </div>
+            ` : ''}
+
+            <button class="btn btn-ghost btn-sm" onclick="SettingsView.loadAuditLogs()">Muat Audit Trail Terbaru</button>
+          </div>
+        </div>
+
+        ${isAdmin ? `
+          <div class="card mb-4">
+            <div class="card-header">
+              <span class="card-title">User &amp; Role Management (${users.length})</span>
+              <button class="btn btn-primary btn-sm" onclick="SettingsView.openCreateUserModal()">+ Tambah Pengguna</button>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Nama</th><th>Email</th><th>Role</th><th>Posisi</th><th>Status</th><th>Aksi</th></tr></thead>
+                <tbody>
+                  ${users.map(function(u){
+                    return `<tr>
+                      <td class="font-semibold">${UI.escapeHtml(u.full_name)}</td>
+                      <td>${UI.escapeHtml(u.email)}</td>
+                      <td><span class="badge badge-blue">${UI.escapeHtml(u.role)}</span></td>
+                      <td>${UI.escapeHtml(u.position)}</td>
+                      <td>${UI.statusBadge(u.account_status)}</td>
+                      <td>
+                        <button class="btn btn-ghost btn-sm" onclick="SettingsView.toggleUserStatus('${u.user_id}', '${u.account_status}')">
+                          ${u.account_status === 'Active' ? 'Nonaktifkan' : 'Aktifkan'}
+                        </button>
+                      </td>
+                    </tr>`;
+                  }).join('')}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        ` : ''}
+
+        <div id="audit-logs-box" class="card ${this.auditLogs ? '' : 'hidden'}">
+          <div class="card-header"><span class="card-title">Audit Trail</span></div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Waktu</th><th>User</th><th>Aksi</th><th>Entitas</th><th>Detail</th></tr></thead>
+              <tbody>
+                ${(this.auditLogs || []).map(function(l){
+                  return `<tr>
+                    <td class="text-xs">${UI.escapeHtml((l.created_at||'').replace('T',' ').substring(0,19))}</td>
+                    <td>${UI.escapeHtml(l.user_email)}</td>
+                    <td><span class="badge badge-gray">${UI.escapeHtml(l.action)}</span></td>
+                    <td>${UI.escapeHtml(l.entity_type)}</td>
+                    <td class="text-xs text-muted">${UI.escapeHtml(l.details)}</td>
+                  </tr>`;
+                }).join('')}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    },
+
+    saveProfile: async function(e) {
+      e.preventDefault();
+      const payload = {
+        full_name: document.getElementById('sp-name').value,
+        position: document.getElementById('sp-pos').value,
+        character_id: document.getElementById('sp-char').value
+      };
+      await App.callServer('apiUpdateUser', [App.token, App.user.user_id, payload], 'Profil diperbarui!');
+      Object.assign(App.user, payload);
+      App.syncUserHeader();
+    },
+
+    openCreateUserModal: function() {
+      UI.openModal('Tambah Pengguna Baru', `
+        <form onsubmit="SettingsView.submitCreateUser(event)">
+          <div class="form-group"><label class="form-label">Nama Lengkap</label><input id="nu-name" class="form-control" required /></div>
+          <div class="form-group"><label class="form-label">Email Google Workspace</label><input id="nu-email" type="email" class="form-control" required /></div>
+          <div class="grid-2">
+            <div class="form-group"><label class="form-label">Role</label>
+              <select id="nu-role" class="form-control">
+                <option>Member</option><option>Intern</option><option>Team Leader</option><option>Manager</option><option>Admin</option>
+              </select>
+            </div>
+            <div class="form-group"><label class="form-label">Posisi / Jabatan</label><input id="nu-pos" class="form-control" value="Software Engineer" /></div>
+          </div>
+          <div class="form-group"><label class="form-label">Institusi (Khusus Intern, Opsional)</label><input id="nu-inst" class="form-control" /></div>
+          <button type="submit" class="btn btn-primary w-full">Simpan Pengguna</button>
+        </form>
+      `);
+    },
+
+    submitCreateUser: async function(e) {
+      e.preventDefault();
+      await App.callServer('apiCreateUser', [App.token, {
+        full_name: document.getElementById('nu-name').value,
+        email: document.getElementById('nu-email').value,
+        role: document.getElementById('nu-role').value,
+        position: document.getElementById('nu-pos').value,
+        institution: document.getElementById('nu-inst').value
+      }], 'Pengguna baru ditambahkan!');
+      UI.closeModal();
+    },
+
+    toggleUserStatus: async function(userId, currentStatus) {
+      const next = currentStatus === 'Active' ? 'Inactive' : 'Active';
+      await App.callServer('apiUpdateUser', [App.token, userId, { account_status: next }], 'Status akun diubah menjadi ' + next);
+    },
+
+    loadAuditLogs: async function() {
+      const res = await App.callServerRaw('apiListAuditLogs', [App.token, 50]);
+      if (res && res.success) {
+        this.auditLogs = res.data;
+        App.renderCurrentPage();
+      }
+    },
+
+    loadDbInfo: async function() {
+      const res = await App.callServerRaw('apiGetDatabaseInfo', [App.token]);
+      if (res && res.success) {
+        this.dbInfo = res.data;
+        App.renderCurrentPage();
+      }
+    }
+  };
+</script>

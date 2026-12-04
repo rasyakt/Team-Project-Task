@@ -1,0 +1,150 @@
+<script>
+  /**
+   * Dashboard.html
+   * Halaman utama: KPI Cards, Project Overview, Activity Feed, Deadlines, Blockers.
+   */
+  const DashboardView = {
+    render: function(bundle) {
+      const k = bundle.kpis;
+      const projects = bundle.projects || [];
+      const deadlines = bundle.upcomingDeadlines || [];
+      const blockers = bundle.activeBlockers || [];
+      const activities = bundle.recentActivities || [];
+
+      const projectCardsHtml = projects.length === 0
+        ? '<div class="text-muted text-sm">Belum ada project.</div>'
+        : projects.map(function(p) {
+            return `
+              <div class="card" style="padding:14px;background:var(--bg-secondary);cursor:pointer;" onclick="App.openProjectDetail('${p.project_id}')">
+                <div class="flex justify-between items-center mb-2">
+                  <span class="badge badge-blue">${UI.escapeHtml(p.project_code)}</span>
+                  ${UI.statusBadge(p.status)}
+                </div>
+                <div class="font-bold" style="font-size:14px;">${UI.escapeHtml(p.project_name)}</div>
+                <div class="text-xs text-muted mt-2">PM: ${UI.escapeHtml(p.manager_name)} • ${p.member_count} anggota</div>
+                <div class="flex justify-between text-xs mt-3 mb-1">
+                  <span>Progres (${p.completed_tasks}/${p.total_tasks} task)</span>
+                  <span class="font-bold">${p.progress}%</span>
+                </div>
+                <div class="pixel-progress">
+                  <div class="pixel-progress-fill ${p.progress === 100 ? 'success' : ''}" style="width:${p.progress}%;"></div>
+                </div>
+                <div class="text-xs text-muted mt-2">Deadline: ${UI.escapeHtml(p.due_date || '-')}</div>
+              </div>
+            `;
+          }).join('');
+
+      const deadlinesHtml = deadlines.length === 0
+        ? '<div class="text-muted text-sm">Tidak ada deadline mendesak.</div>'
+        : deadlines.map(function(t) {
+            return `
+              <div class="flex justify-between items-center" style="padding:8px 0;border-bottom:1px solid var(--border-color);cursor:pointer;" onclick="TasksView.openDetailModal('${t.task_id}')">
+                <div>
+                  <div class="font-semibold text-sm">${UI.escapeHtml(t.title)}</div>
+                  <div class="text-xs text-muted">${UI.escapeHtml(t.project_name)} • ${UI.escapeHtml(t.assignee_name)}</div>
+                </div>
+                <div style="text-align:right;">
+                  <div class="text-xs ${t.is_overdue ? 'badge badge-red' : 'text-muted'}">${UI.escapeHtml(t.due_date)}</div>
+                </div>
+              </div>
+            `;
+          }).join('');
+
+      const blockersHtml = blockers.length === 0
+        ? '<div class="text-muted text-sm">Tidak ada blocker aktif.</div>'
+        : blockers.map(function(b) {
+            return `
+              <div style="padding:8px 0;border-bottom:1px solid var(--border-color);">
+                <div class="flex justify-between items-center">
+                  <span class="font-semibold text-sm">${UI.escapeHtml(b.title)}</span>
+                  ${UI.priorityBadge(b.urgency)}
+                </div>
+                <div class="text-xs text-muted mt-1">${UI.escapeHtml(b.project_name)} • Pelapor: ${UI.escapeHtml(b.reporter_name)}</div>
+              </div>
+            `;
+          }).join('');
+
+      const activityHtml = activities.length === 0
+        ? '<div class="text-muted text-sm">Belum ada aktivitas tercatat.</div>'
+        : activities.map(function(a) {
+            return `
+              <div style="padding:7px 0;border-bottom:1px solid var(--border-color);">
+                <div class="text-sm">
+                  <span class="font-semibold">${UI.escapeHtml(a.user_email)}</span>
+                  <span class="badge badge-gray" style="margin:0 4px;">${UI.escapeHtml(a.action)}</span>
+                  <span>${UI.escapeHtml(a.entity_type)}</span>
+                </div>
+                <div class="text-xs text-muted">${UI.escapeHtml((a.created_at || '').replace('T', ' ').substring(0, 16))} WIB</div>
+              </div>
+            `;
+          }).join('');
+
+      return `
+        <div class="flex justify-between items-center mb-4" style="flex-wrap:wrap;gap:10px;">
+          <div>
+            <div class="text-xs text-muted">Ringkasan Operasional Divisi HCS</div>
+            <h3 style="font-size:18px;font-weight:800;">Selamat datang, ${UI.escapeHtml(App.user.full_name)}</h3>
+          </div>
+          <div class="flex gap-2">
+            <button class="btn btn-primary btn-sm" onclick="App.navigate('worklogs')">+ Isi Daily Worklog</button>
+            <button class="btn btn-ghost btn-sm" onclick="App.refreshData()">↻ Muat Ulang</button>
+          </div>
+        </div>
+
+        <div class="grid-kpi mb-4">
+          <div class="card">
+            <div class="text-xs text-muted">Active Projects</div>
+            <div style="font-size:26px;font-weight:800;color:#60A5FA;">${k.activeProjects}</div>
+            <div class="text-xs text-muted">dari ${k.totalProjects} total project</div>
+          </div>
+          <div class="card">
+            <div class="text-xs text-muted">Total Tasks</div>
+            <div style="font-size:26px;font-weight:800;">${k.totalTasks}</div>
+            <div class="text-xs text-muted">${k.taskCompletionRate}% completion rate</div>
+          </div>
+          <div class="card">
+            <div class="text-xs text-muted">Completed Tasks</div>
+            <div style="font-size:26px;font-weight:800;color:var(--success);">${k.completedTasks}</div>
+            <div class="text-xs text-muted">${k.inProgressTasks} sedang dikerjakan</div>
+          </div>
+          <div class="card">
+            <div class="text-xs text-muted">Overdue Tasks</div>
+            <div style="font-size:26px;font-weight:800;color:${k.overdueTasks > 0 ? 'var(--danger)' : 'var(--text-primary)'};">${k.overdueTasks}</div>
+            <div class="text-xs text-muted">${k.blockedTasks} task terhambat</div>
+          </div>
+          <div class="card">
+            <div class="text-xs text-muted">Daily Worklog (${UI.escapeHtml(bundle.today)})</div>
+            <div style="font-size:26px;font-weight:800;color:var(--warning);">${k.dailySubmissionRate}%</div>
+            <div class="text-xs text-muted">${k.submittedTodayCount}/${k.activeMembers} anggota melapor</div>
+          </div>
+        </div>
+
+        <div class="card mb-4">
+          <div class="card-header">
+            <span class="card-title">Project Overview</span>
+            <button class="btn btn-ghost btn-sm" onclick="App.navigate('projects')">Lihat Semua →</button>
+          </div>
+          <div class="grid-3">${projectCardsHtml}</div>
+        </div>
+
+        <div class="grid-3">
+          <div class="card">
+            <div class="card-header"><span class="card-title">Upcoming Deadlines</span></div>
+            ${deadlinesHtml}
+          </div>
+          <div class="card">
+            <div class="card-header">
+              <span class="card-title">Active Blockers</span>
+              <button class="btn btn-ghost btn-sm" onclick="App.navigate('issues')">Kelola →</button>
+            </div>
+            ${blockersHtml}
+          </div>
+          <div class="card">
+            <div class="card-header"><span class="card-title">Recent Activity Feed</span></div>
+            ${activityHtml}
+          </div>
+        </div>
+      `;
+    }
+  };
+</script>

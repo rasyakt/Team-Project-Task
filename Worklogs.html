@@ -1,0 +1,210 @@
+<script>
+  /**
+   * Worklogs.html
+   * Daily Worklog: Form Pengisian, Daftar Hari Ini, Riwayat, Submission Status, & Review Queue.
+   */
+  const WorklogsView = {
+    filterDate: '',
+    activeTab: 'my-worklogs', // my-worklogs | team-review | daily-status
+
+    render: function(bundle) {
+      const canReview = App.canReviewWorklog();
+      const projects = bundle.projects || [];
+      const tasks = bundle.tasks || [];
+      const worklogs = bundle.worklogs || [];
+      const dailySummary = bundle.dailySummary || [];
+
+      const myTasks = tasks.filter(function(t) { return t.assignee_id === App.user.user_id && t.status !== 'Cancelled'; });
+      const taskOptions = myTasks.concat(tasks.filter(function(t) { return t.assignee_id !== App.user.user_id; }));
+
+      const formHtml = `
+        <div class="card mb-4">
+          <div class="card-header">
+            <span class="card-title">Catat Daily Worklog</span>
+            <span class="text-xs text-muted">Zona waktu: Asia/Jakarta (WIB)</span>
+          </div>
+          <form onsubmit="WorklogsView.submitCreate(event)">
+            <div class="grid-3">
+              <div class="form-group">
+                <label class="form-label">Tanggal Aktivitas</label>
+                <input id="wl-date" type="date" class="form-control" value="${bundle.today}" required />
+              </div>
+              <div class="form-group">
+                <label class="form-label">Project Terkait</label>
+                <select id="wl-proj" class="form-control">
+                  <option value="">-- Pilih Project --</option>
+                  ${projects.map(function(p){ return `<option value="${p.project_id}">${UI.escapeHtml(p.project_name)}</option>`; }).join('')}
+                </select>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Task Terkait (Opsional)</label>
+                <select id="wl-task" class="form-control">
+                  <option value="">-- Pilih Task --</option>
+                  ${taskOptions.map(function(t){ return `<option value="${t.task_id}">${UI.escapeHtml(t.title)} (${UI.escapeHtml(t.project_name)})</option>`; }).join('')}
+                </select>
+              </div>
+            </div>
+
+            <div class="grid-2">
+              <div class="form-group">
+                <label class="form-label">Judul Aktivitas</label>
+                <input id="wl-title" class="form-control" placeholder="Contoh: Implementasi Endpoint Login" required />
+              </div>
+              <div class="grid-2">
+                <div class="form-group">
+                  <label class="form-label">Update Progress (%)</label>
+                  <input id="wl-prog" type="number" min="0" max="100" class="form-control" value="50" />
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Durasi (Menit, Opsional)</label>
+                  <input id="wl-dur" type="number" min="0" class="form-control" placeholder="120" />
+                </div>
+              </div>
+            </div>
+
+            <div class="grid-2">
+              <div class="form-group">
+                <label class="form-label">Detail Aktivitas Pekerjaan *</label>
+                <textarea id="wl-desc" class="form-control" placeholder="Jelaskan pekerjaan yang dilakukan hari ini..." required></textarea>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Hasil Pekerjaan</label>
+                <textarea id="wl-result" class="form-control" placeholder="Output atau capaian hari ini..."></textarea>
+              </div>
+            </div>
+
+            <div class="grid-3">
+              <div class="form-group">
+                <label class="form-label">Kendala / Blocker (Jika Ada)</label>
+                <input id="wl-blocker" class="form-control" placeholder="Kosongkan jika tidak ada" />
+              </div>
+              <div class="form-group">
+                <label class="form-label">Rencana Berikutnya</label>
+                <input id="wl-next" class="form-control" placeholder="Langkah selanjutnya..." />
+              </div>
+              <div class="form-group">
+                <label class="form-label">Link Bukti Pekerjaan (Opsional)</label>
+                <input id="wl-att" type="url" class="form-control" placeholder="https://..." />
+              </div>
+            </div>
+
+            <div class="flex gap-2">
+              <button type="submit" class="btn btn-primary" onclick="WorklogsView._submitMode='Submitted'">Kirim Worklog (Submitted)</button>
+              <button type="submit" class="btn btn-ghost" onclick="WorklogsView._submitMode='Draft'">Simpan Draft</button>
+            </div>
+          </form>
+        </div>
+      `;
+
+      const filteredLogs = worklogs.filter(function(w) {
+        if (WorklogsView.activeTab === 'my-worklogs' && w.user_id !== App.user.user_id) return false;
+        if (WorklogsView.filterDate && w.activity_date !== WorklogsView.filterDate) return false;
+        return true;
+      });
+
+      let listHtml = '';
+      if (this.activeTab === 'daily-status') {
+        listHtml = `
+          <div class="card">
+            <div class="card-header"><span class="card-title">Status Pengiriman Worklog Hari Ini (${UI.escapeHtml(bundle.today)})</span></div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Anggota</th><th>Role</th><th>Jumlah Laporan</th><th>Laporan Terbaru</th><th>Status</th></tr></thead>
+                <tbody>
+                  ${dailySummary.map(function(d) {
+                    return `<tr>
+                      <td class="font-semibold">${UI.escapeHtml(d.full_name)}</td>
+                      <td>${UI.escapeHtml(d.role)}</td>
+                      <td>${d.count}</td>
+                      <td>${UI.escapeHtml(d.latest_title || '-')}</td>
+                      <td>${UI.statusBadge(d.status)}</td>
+                    </tr>`;
+                  }).join('')}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        `;
+      } else {
+        listHtml = `
+          <div class="card">
+            <div class="card-header">
+              <span class="card-title">${this.activeTab === 'my-worklogs' ? 'Riwayat Worklog Saya' : 'Review Worklog Tim'}</span>
+              <input type="date" class="form-control" style="width:170px;" value="${UI.escapeHtml(this.filterDate)}" onchange="WorklogsView.filterDate=this.value;App.renderCurrentPage();" />
+            </div>
+            ${filteredLogs.map(function(w) {
+              const showReviewBtns = canReview && w.submission_status !== 'Locked';
+              return `
+                <div style="padding:14px;border:1px solid var(--border-color);border-radius:10px;margin-bottom:10px;background:var(--bg-secondary);">
+                  <div class="flex justify-between items-center mb-2" style="flex-wrap:wrap;gap:8px;">
+                    <div>
+                      <span class="font-bold">${UI.escapeHtml(w.activity_title)}</span>
+                      <span class="text-xs text-muted"> • ${UI.escapeHtml(w.user_name)} • ${UI.escapeHtml(w.activity_date)}</span>
+                    </div>
+                    <div class="flex items-center gap-2">
+                      <span class="badge badge-blue">${w.progress_update}%</span>
+                      ${UI.statusBadge(w.submission_status)}
+                    </div>
+                  </div>
+                  <div class="text-xs text-muted mb-2">Project: ${UI.escapeHtml(w.project_name)} • Task: ${UI.escapeHtml(w.task_title)}</div>
+                  <div class="text-sm mb-2">${UI.escapeHtml(w.activity_description)}</div>
+                  ${w.work_result ? `<div class="text-xs mb-1"><strong>Hasil:</strong> ${UI.escapeHtml(w.work_result)}</div>` : ''}
+                  ${w.blocker ? `<div class="text-xs mb-1" style="color:#F87171;"><strong>Kendala:</strong> ${UI.escapeHtml(w.blocker)}</div>` : ''}
+                  ${w.next_plan ? `<div class="text-xs mb-1"><strong>Rencana Berikutnya:</strong> ${UI.escapeHtml(w.next_plan)}</div>` : ''}
+                  ${w.review_notes ? `<div class="text-xs mt-2 badge badge-amber">Catatan Reviewer (${UI.escapeHtml(w.reviewer_name)}): ${UI.escapeHtml(w.review_notes)}</div>` : ''}
+                  ${showReviewBtns ? `
+                    <div class="flex gap-2 mt-3">
+                      <button class="btn btn-success btn-sm" onclick="WorklogsView.review('${w.worklog_id}', 'Reviewed')">✓ Reviewed</button>
+                      <button class="btn btn-warning btn-sm" onclick="WorklogsView.promptRevision('${w.worklog_id}')">↩ Kembalikan Revisi</button>
+                      <button class="btn btn-ghost btn-sm" onclick="WorklogsView.review('${w.worklog_id}', 'Locked')">🔒 Lock</button>
+                    </div>
+                  ` : ''}
+                </div>
+              `;
+            }).join('') || '<div class="text-muted text-sm">Belum ada worklog.</div>'}
+          </div>
+        `;
+      }
+
+      return `
+        ${formHtml}
+        <div class="tabs">
+          <button class="tab-btn ${this.activeTab==='my-worklogs'?'active':''}" onclick="WorklogsView.activeTab='my-worklogs';App.renderCurrentPage();">Worklog Saya</button>
+          ${canReview || App.user.role === 'Manager' ? `<button class="tab-btn ${this.activeTab==='team-review'?'active':''}" onclick="WorklogsView.activeTab='team-review';App.renderCurrentPage();">Worklog Tim</button>` : ''}
+          <button class="tab-btn ${this.activeTab==='daily-status'?'active':''}" onclick="WorklogsView.activeTab='daily-status';App.renderCurrentPage();">Status Pengiriman Hari Ini</button>
+        </div>
+        ${listHtml}
+      `;
+    },
+
+    _submitMode: 'Submitted',
+
+    submitCreate: async function(e) {
+      e.preventDefault();
+      await App.callServer('apiCreateWorklog', [App.token, {
+        activity_date: document.getElementById('wl-date').value,
+        project_id: document.getElementById('wl-proj').value,
+        task_id: document.getElementById('wl-task').value,
+        activity_title: document.getElementById('wl-title').value,
+        progress_update: document.getElementById('wl-prog').value,
+        duration_minutes: document.getElementById('wl-dur').value || 0,
+        activity_description: document.getElementById('wl-desc').value,
+        work_result: document.getElementById('wl-result').value,
+        blocker: document.getElementById('wl-blocker').value,
+        next_plan: document.getElementById('wl-next').value,
+        attachment_url: document.getElementById('wl-att').value,
+        submission_status: WorklogsView._submitMode
+      }], 'Daily Worklog berhasil disimpan!');
+    },
+
+    review: async function(worklogId, decision, notes) {
+      await App.callServer('apiReviewWorklog', [App.token, worklogId, decision, notes || ''], 'Worklog diperbarui ke status ' + decision);
+    },
+
+    promptRevision: function(worklogId) {
+      const notes = prompt('Masukkan catatan revisi untuk anggota tim:');
+      if (notes === null) return;
+      this.review(worklogId, 'Returned for Revision', notes);
+    }
+  };
+</script>

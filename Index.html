@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <title>LEN HCS Project Hub</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+  <?!= include('Styles'); ?>
+</head>
+<body>
+  <!-- Global Loading Overlay -->
+  <div id="loading-overlay" class="modal-backdrop hidden" style="z-index:90;">
+    <div class="card" style="text-align:center;min-width:220px;">
+      <div class="anim-working" style="margin:0 auto 10px;width:44px;height:44px;">
+        <svg viewBox="0 0 16 16" width="44" height="44" shape-rendering="crispEdges">
+          <rect x="4" y="1" width="8" height="2" fill="#1E293B" />
+          <rect x="4" y="3" width="8" height="5" fill="#FDE68A" />
+          <rect x="5" y="4" width="2" height="2" fill="#0F172A" />
+          <rect x="9" y="4" width="2" height="2" fill="#0F172A" />
+          <rect x="3" y="8" width="10" height="5" fill="#3B82F6" />
+          <rect x="4" y="13" width="3" height="3" fill="#1E293B" />
+          <rect x="9" y="13" width="3" height="3" fill="#1E293B" />
+        </svg>
+      </div>
+      <div class="font-semibold" id="loading-text">Memuat workspace...</div>
+    </div>
+  </div>
+
+  <!-- Login Screen -->
+  <div id="login-screen" class="login-screen hidden">
+    <div class="login-card">
+      <div class="flex items-center gap-3 mb-4">
+        <div class="brand-logo">LEN</div>
+        <div>
+          <h1 style="font-size:19px;font-weight:800;">LEN HCS Project Hub</h1>
+          <div class="text-xs text-muted">One Team. One Workspace. Every Progress Matters.</div>
+        </div>
+      </div>
+
+      <p class="text-sm text-muted mb-4">
+        Masuk menggunakan email Google Workspace perusahaan atau akun internal divisi Human Capital Services (HCS) PT Len Industri.
+      </p>
+
+      <form id="login-form" onsubmit="App.handleLoginSubmit(event)">
+        <div class="form-group">
+          <label class="form-label">Email Perusahaan</label>
+          <input type="email" id="login-email" class="form-control" placeholder="nama@len.co.id" required />
+        </div>
+        <button type="submit" class="btn btn-primary w-full">Masuk ke Workspace</button>
+      </form>
+
+      <div id="demo-accounts-box" class="mt-4 hidden">
+        <div class="text-xs text-muted font-semibold mb-2" style="text-transform:uppercase;letter-spacing:0.05em;">
+          Akses Cepat Akun Demo (Multi-Role)
+        </div>
+        <div id="demo-accounts-list"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main App Shell -->
+  <div id="app-shell" class="app-shell hidden">
+    <div id="sidebar-overlay" class="sidebar-overlay" onclick="App.toggleSidebar(false)"></div>
+
+    <aside id="sidebar" class="sidebar">
+      <div class="sidebar-brand">
+        <div class="brand-logo">LEN</div>
+        <div>
+          <div style="font-weight:800;font-size:14px;">LEN HCS Hub</div>
+          <div class="text-xs text-muted">Project &amp; Worklog</div>
+        </div>
+      </div>
+
+      <nav class="sidebar-nav">
+        <button class="nav-item active" data-page="dashboard" onclick="App.navigate('dashboard')">
+          <span>📊</span><span>Dashboard</span>
+        </button>
+        <button class="nav-item" data-page="my-tasks" onclick="App.navigate('my-tasks')">
+          <span>✅</span><span>My Tasks</span>
+        </button>
+        <button class="nav-item" data-page="projects" onclick="App.navigate('projects')">
+          <span>📁</span><span>Projects</span>
+        </button>
+        <button class="nav-item" data-page="worklogs" onclick="App.navigate('worklogs')">
+          <span>📝</span><span>Daily Worklogs</span>
+        </button>
+        <button class="nav-item" data-page="team" onclick="App.navigate('team')">
+          <span>👾</span><span>Team Workspace</span>
+        </button>
+        <button class="nav-item" data-page="issues" onclick="App.navigate('issues')">
+          <span>🚧</span><span>Issues &amp; Blockers</span>
+        </button>
+        <button class="nav-item" data-page="reports" onclick="App.navigate('reports')">
+          <span>📈</span><span>Reports &amp; Analytics</span>
+        </button>
+        <button class="nav-item" data-page="settings" onclick="App.navigate('settings')">
+          <span>⚙️</span><span>Settings</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="font-semibold" id="sidebar-user-name">-</div>
+        <div id="sidebar-user-role" class="text-xs">-</div>
+      </div>
+    </aside>
+
+    <div class="main-wrapper">
+      <header class="topbar">
+        <div class="flex items-center gap-3">
+          <button class="btn btn-ghost btn-sm mobile-only" onclick="App.toggleSidebar(true)">☰</button>
+          <h2 id="page-title" style="font-size:17px;font-weight:700;">Dashboard</h2>
+        </div>
+
+        <div class="flex items-center gap-3">
+          <div class="topbar-search">
+            <span class="topbar-search-icon">🔍</span>
+            <input type="text" id="global-search" class="form-control" placeholder="Cari project / task..." oninput="App.handleGlobalSearch(this.value)" />
+          </div>
+
+          <span id="topbar-date" class="badge badge-gray">WIB</span>
+
+          <div style="position:relative;">
+            <button class="btn btn-ghost btn-sm" onclick="App.toggleNotifications()">
+              🔔 <span id="notif-badge" class="badge badge-red hidden" style="padding:1px 6px;">0</span>
+            </button>
+            <div id="notif-dropdown" class="card hidden" style="position:absolute;right:0;top:42px;width:320px;max-height:380px;overflow-y:auto;z-index:50;">
+              <div class="flex justify-between items-center mb-3">
+                <span class="font-bold">Notifikasi</span>
+                <button class="btn btn-ghost btn-sm" onclick="App.markAllNotificationsRead()">Tandai Dibaca</button>
+              </div>
+              <div id="notif-list"></div>
+            </div>
+          </div>
+
+          <button class="btn btn-ghost btn-sm" onclick="App.navigate('settings')" title="Profil &amp; Status">
+            <span id="topbar-avatar"></span>
+            <span id="topbar-user-short" class="font-semibold"></span>
+          </button>
+
+          <button class="btn btn-ghost btn-sm" onclick="App.logout()" title="Keluar">Keluar</button>
+        </div>
+      </header>
+
+      <main class="main-content" id="main-content">
+        <!-- Dynamic Page Content -->
+      </main>
+    </div>
+  </div>
+
+  <!-- Global Modal -->
+  <div id="modal-backdrop" class="modal-backdrop hidden" onclick="if(event.target===this) UI.closeModal()">
+    <div class="modal-box">
+      <div class="flex justify-between items-center mb-4">
+        <h3 id="modal-title" style="font-size:16px;font-weight:700;">Modal</h3>
+        <button class="btn btn-ghost btn-sm" onclick="UI.closeModal()">✕</button>
+      </div>
+      <div id="modal-body"></div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toast-container" class="toast-container"></div>
+
+  <?!= include('Components'); ?>
+  <?!= include('Dashboard'); ?>
+  <?!= include('Projects'); ?>
+  <?!= include('Tasks'); ?>
+  <?!= include('Worklogs'); ?>
+  <?!= include('Team'); ?>
+  <?!= include('Issues'); ?>
+  <?!= include('Reports'); ?>
+  <?!= include('Settings'); ?>
+  <?!= include('Scripts'); ?>
+</body>
+</html>

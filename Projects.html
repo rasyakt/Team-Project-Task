@@ -1,0 +1,327 @@
+<script>
+  /**
+   * Projects.html
+   * Daftar Project + Project Detail (Overview, Tasks, Members, Milestones).
+   */
+  const ProjectsView = {
+    selectedProjectId: null,
+    activeTab: 'overview',
+
+    render: function(bundle) {
+      if (this.selectedProjectId) {
+        const proj = (bundle.projects || []).filter(function(p) {
+          return p.project_id === ProjectsView.selectedProjectId;
+        })[0];
+        if (proj) return this.renderDetail(proj, bundle);
+        this.selectedProjectId = null;
+      }
+
+      const canManage = App.canManageProjects();
+      const projects = bundle.projects || [];
+      const q = (App.searchQuery || '').toLowerCase();
+      const filtered = q
+        ? projects.filter(function(p) {
+            return (p.project_name + ' ' + p.project_code).toLowerCase().indexOf(q) !== -1;
+          })
+        : projects;
+
+      const cards = filtered.length === 0
+        ? '<div class="card text-muted">Belum ada project yang sesuai.</div>'
+        : `<div class="grid-3">` + filtered.map(function(p) {
+            return `
+              <div class="card" style="display:flex;flex-direction:column;justify-content:space-between;">
+                <div>
+                  <div class="flex justify-between items-center mb-2">
+                    <span class="badge badge-blue">${UI.escapeHtml(p.project_code)}</span>
+                    ${UI.statusBadge(p.status)}
+                  </div>
+                  <h4 class="font-bold" style="font-size:15px;">${UI.escapeHtml(p.project_name)}</h4>
+                  <p class="text-xs text-muted mt-2">${UI.escapeHtml(p.description || '-')}</p>
+                </div>
+                <div class="mt-4">
+                  <div class="flex justify-between text-xs mb-1">
+                    <span>Progres (${p.completed_tasks}/${p.total_tasks} task)</span>
+                    <span class="font-bold">${p.progress}%</span>
+                  </div>
+                  <div class="pixel-progress mb-3">
+                    <div class="pixel-progress-fill ${p.progress === 100 ? 'success' : ''}" style="width:${p.progress}%;"></div>
+                  </div>
+                  <div class="flex justify-between items-center text-xs text-muted mb-3">
+                    <span>PM: ${UI.escapeHtml(p.manager_name)}</span>
+                    <span>Due: ${UI.escapeHtml(p.due_date || '-')}</span>
+                  </div>
+                  <button class="btn btn-ghost btn-sm w-full" onclick="App.openProjectDetail('${p.project_id}')">Buka Detail Project</button>
+                </div>
+              </div>
+            `;
+          }).join('') + `</div>`;
+
+      return `
+        <div class="flex justify-between items-center mb-4">
+          <div>
+            <h3 style="font-size:18px;font-weight:800;">Daftar Project</h3>
+            <div class="text-xs text-muted">Kelola project, milestone, anggota, dan target penyelesaian.</div>
+          </div>
+          ${canManage ? `<button class="btn btn-primary btn-sm" onclick="ProjectsView.openCreateModal()">+ Buat Project</button>` : ''}
+        </div>
+        ${cards}
+      `;
+    },
+
+    renderDetail: function(proj, bundle) {
+      const canManage = App.canManageProjects();
+      const projTasks = (bundle.tasks || []).filter(function(t) { return t.project_id === proj.project_id; });
+      const tab = this.activeTab;
+
+      let tabContent = '';
+      if (tab === 'overview') {
+        tabContent = `
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-title mb-2">Informasi Project</div>
+              <p class="text-sm text-muted mb-3">${UI.escapeHtml(proj.description || '-')}</p>
+              <div class="text-sm mb-2"><strong>Kode:</strong> ${UI.escapeHtml(proj.project_code)}</div>
+              <div class="text-sm mb-2"><strong>Project Manager:</strong> ${UI.escapeHtml(proj.manager_name)}</div>
+              <div class="text-sm mb-2"><strong>Mulai:</strong> ${UI.escapeHtml(proj.start_date || '-')}</div>
+              <div class="text-sm mb-2"><strong>Target Selesai:</strong> ${UI.escapeHtml(proj.due_date || '-')}</div>
+              <div class="text-sm"><strong>Prioritas:</strong> ${UI.priorityBadge(proj.priority)}</div>
+            </div>
+            <div class="card">
+              <div class="card-title mb-2">Ringkasan Progres</div>
+              <div style="font-size:32px;font-weight:800;color:var(--accent);">${proj.progress}%</div>
+              <div class="pixel-progress mt-2 mb-3">
+                <div class="pixel-progress-fill" style="width:${proj.progress}%;"></div>
+              </div>
+              <div class="text-sm text-muted">${proj.completed_tasks} selesai dari ${proj.total_tasks} task aktif</div>
+              ${canManage ? `<button class="btn btn-ghost btn-sm mt-4" onclick="ProjectsView.openEditModal('${proj.project_id}')">Edit Project</button>` : ''}
+            </div>
+          </div>
+        `;
+      } else if (tab === 'tasks') {
+        tabContent = `
+          <div class="card">
+            <div class="card-header">
+              <span class="card-title">Tasks (${projTasks.length})</span>
+              ${App.canManageTasks() ? `<button class="btn btn-primary btn-sm" onclick="TasksView.openCreateModal('${proj.project_id}')">+ Tambah Task</button>` : ''}
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Task</th><th>Assignee</th><th>Status</th><th>Prioritas</th><th>Progress</th><th>Deadline</th></tr></thead>
+                <tbody>
+                  ${projTasks.map(function(t) {
+                    return `<tr style="cursor:pointer;" onclick="TasksView.openDetailModal('${t.task_id}')">
+                      <td class="font-semibold">${UI.escapeHtml(t.title)}</td>
+                      <td>${UI.escapeHtml(t.assignee_name)}</td>
+                      <td>${UI.statusBadge(t.status)}</td>
+                      <td>${UI.priorityBadge(t.priority)}</td>
+                      <td>${t.progress}%</td>
+                      <td>${UI.escapeHtml(t.due_date || '-')}</td>
+                    </tr>`;
+                  }).join('') || '<tr><td colspan="6" class="text-muted">Belum ada task.</td></tr>'}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        `;
+      } else if (tab === 'members') {
+        tabContent = `
+          <div class="card">
+            <div class="card-header">
+              <span class="card-title">Anggota Project (${proj.members.length})</span>
+              ${canManage ? `<button class="btn btn-primary btn-sm" onclick="ProjectsView.openAddMemberModal('${proj.project_id}')">+ Tambah Anggota</button>` : ''}
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Nama</th><th>Posisi</th><th>Role Sistem</th><th>Peran Project</th>${canManage ? '<th>Aksi</th>' : ''}</tr></thead>
+                <tbody>
+                  ${proj.members.map(function(m) {
+                    return `<tr>
+                      <td class="font-semibold">${UI.escapeHtml(m.full_name)}</td>
+                      <td>${UI.escapeHtml(m.position)}</td>
+                      <td><span class="badge badge-gray">${UI.escapeHtml(m.role)}</span></td>
+                      <td>${UI.escapeHtml(m.project_role)}</td>
+                      ${canManage ? `<td><button class="btn btn-danger btn-sm" onclick="ProjectsView.removeMember('${m.id}')">Hapus</button></td>` : ''}
+                    </tr>`;
+                  }).join('')}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        `;
+      } else if (tab === 'milestones') {
+        tabContent = `
+          <div class="card">
+            <div class="card-header">
+              <span class="card-title">Milestones (${proj.milestones.length})</span>
+              ${canManage ? `<button class="btn btn-primary btn-sm" onclick="ProjectsView.openAddMilestoneModal('${proj.project_id}')">+ Tambah Milestone</button>` : ''}
+            </div>
+            ${proj.milestones.map(function(ms) {
+              return `<div class="flex justify-between items-center" style="padding:10px 0;border-bottom:1px solid var(--border-color);">
+                <div>
+                  <div class="font-semibold">${UI.escapeHtml(ms.title)}</div>
+                  <div class="text-xs text-muted">${UI.escapeHtml(ms.description || '')} • Due: ${UI.escapeHtml(ms.due_date || '-')}</div>
+                </div>
+                <div class="flex items-center gap-2">
+                  ${UI.statusBadge(ms.status)}
+                  ${canManage && ms.status !== 'Completed' ? `<button class="btn btn-success btn-sm" onclick="ProjectsView.completeMilestone('${ms.milestone_id}')">Selesai</button>` : ''}
+                </div>
+              </div>`;
+            }).join('') || '<div class="text-muted text-sm">Belum ada milestone.</div>'}
+          </div>
+        `;
+      }
+
+      return `
+        <div class="flex justify-between items-center mb-4">
+          <div class="flex items-center gap-3">
+            <button class="btn btn-ghost btn-sm" onclick="ProjectsView.selectedProjectId=null;App.renderCurrentPage();">← Kembali</button>
+            <div>
+              <h3 style="font-size:18px;font-weight:800;">${UI.escapeHtml(proj.project_name)}</h3>
+              <div class="text-xs text-muted">${UI.escapeHtml(proj.project_code)} • ${UI.statusBadge(proj.status)}</div>
+            </div>
+          </div>
+        </div>
+        <div class="tabs">
+          <button class="tab-btn ${tab === 'overview' ? 'active' : ''}" onclick="ProjectsView.activeTab='overview';App.renderCurrentPage();">Overview</button>
+          <button class="tab-btn ${tab === 'tasks' ? 'active' : ''}" onclick="ProjectsView.activeTab='tasks';App.renderCurrentPage();">Tasks</button>
+          <button class="tab-btn ${tab === 'members' ? 'active' : ''}" onclick="ProjectsView.activeTab='members';App.renderCurrentPage();">Members</button>
+          <button class="tab-btn ${tab === 'milestones' ? 'active' : ''}" onclick="ProjectsView.activeTab='milestones';App.renderCurrentPage();">Milestones</button>
+        </div>
+        ${tabContent}
+      `;
+    },
+
+    openCreateModal: function() {
+      const users = (App.bundle.users || []).filter(function(u) { return u.account_status === 'Active'; });
+      const userOpts = users.map(function(u) {
+        return `<option value="${u.user_id}">${UI.escapeHtml(u.full_name)} (${UI.escapeHtml(u.role)})</option>`;
+      }).join('');
+      UI.openModal('Buat Project Baru', `
+        <form onsubmit="ProjectsView.submitCreate(event)">
+          <div class="form-group"><label class="form-label">Nama Project</label><input id="p-name" class="form-control" required /></div>
+          <div class="grid-2">
+            <div class="form-group"><label class="form-label">Kode Project</label><input id="p-code" class="form-control" placeholder="HCS-003" /></div>
+            <div class="form-group"><label class="form-label">Project Manager</label><select id="p-pm" class="form-control">${userOpts}</select></div>
+          </div>
+          <div class="grid-2">
+            <div class="form-group"><label class="form-label">Tanggal Mulai</label><input id="p-start" type="date" class="form-control" value="${App.bundle.today}" /></div>
+            <div class="form-group"><label class="form-label">Target Selesai</label><input id="p-due" type="date" class="form-control" /></div>
+          </div>
+          <div class="grid-2">
+            <div class="form-group"><label class="form-label">Prioritas</label>
+              <select id="p-prio" class="form-control"><option>Medium</option><option>High</option><option>Critical</option><option>Low</option></select>
+            </div>
+            <div class="form-group"><label class="form-label">Status</label>
+              <select id="p-status" class="form-control"><option>Active</option><option>Planning</option><option>On Hold</option></select>
+            </div>
+          </div>
+          <div class="form-group"><label class="form-label">Deskripsi</label><textarea id="p-desc" class="form-control"></textarea></div>
+          <button type="submit" class="btn btn-primary w-full">Simpan Project</button>
+        </form>
+      `);
+    },
+
+    submitCreate: async function(e) {
+      e.preventDefault();
+      await App.callServer('apiCreateProject', [App.token, {
+        project_name: document.getElementById('p-name').value,
+        project_code: document.getElementById('p-code').value,
+        manager_id: document.getElementById('p-pm').value,
+        start_date: document.getElementById('p-start').value,
+        due_date: document.getElementById('p-due').value,
+        priority: document.getElementById('p-prio').value,
+        status: document.getElementById('p-status').value,
+        description: document.getElementById('p-desc').value
+      }], 'Project berhasil dibuat!');
+      UI.closeModal();
+    },
+
+    openEditModal: function(projectId) {
+      const p = App.bundle.projects.filter(function(x) { return x.project_id === projectId; })[0];
+      if (!p) return;
+      UI.openModal('Edit Project', `
+        <form onsubmit="ProjectsView.submitEdit(event, '${projectId}')">
+          <div class="form-group"><label class="form-label">Nama Project</label><input id="pe-name" class="form-control" value="${UI.escapeHtml(p.project_name)}" required /></div>
+          <div class="grid-2">
+            <div class="form-group"><label class="form-label">Status</label>
+              <select id="pe-status" class="form-control">
+                ${['Planning','Active','On Hold','Completed','Cancelled'].map(function(s){
+                  return `<option ${p.status===s?'selected':''}>${s}</option>`;
+                }).join('')}
+              </select>
+            </div>
+            <div class="form-group"><label class="form-label">Target Selesai</label><input id="pe-due" type="date" class="form-control" value="${UI.escapeHtml(p.due_date)}" /></div>
+          </div>
+          <div class="form-group"><label class="form-label">Deskripsi</label><textarea id="pe-desc" class="form-control">${UI.escapeHtml(p.description)}</textarea></div>
+          <button type="submit" class="btn btn-primary w-full">Perbarui Project</button>
+        </form>
+      `);
+    },
+
+    submitEdit: async function(e, projectId) {
+      e.preventDefault();
+      await App.callServer('apiUpdateProject', [App.token, projectId, {
+        project_name: document.getElementById('pe-name').value,
+        status: document.getElementById('pe-status').value,
+        due_date: document.getElementById('pe-due').value,
+        description: document.getElementById('pe-desc').value
+      }], 'Project diperbarui.');
+      UI.closeModal();
+    },
+
+    openAddMemberModal: function(projectId) {
+      const users = (App.bundle.users || []).filter(function(u) { return u.account_status === 'Active'; });
+      UI.openModal('Tambah Anggota Project', `
+        <form onsubmit="ProjectsView.submitAddMember(event, '${projectId}')">
+          <div class="form-group"><label class="form-label">Pilih Anggota</label>
+            <select id="pm-user" class="form-control">
+              ${users.map(function(u){ return `<option value="${u.user_id}">${UI.escapeHtml(u.full_name)} (${UI.escapeHtml(u.position)})</option>`; }).join('')}
+            </select>
+          </div>
+          <div class="form-group"><label class="form-label">Peran di Project</label><input id="pm-role" class="form-control" value="Software Engineer" /></div>
+          <button type="submit" class="btn btn-primary w-full">Tambahkan</button>
+        </form>
+      `);
+    },
+
+    submitAddMember: async function(e, projectId) {
+      e.preventDefault();
+      await App.callServer('apiAddProjectMember', [
+        App.token,
+        projectId,
+        document.getElementById('pm-user').value,
+        document.getElementById('pm-role').value
+      ], 'Anggota ditambahkan ke project.');
+      UI.closeModal();
+    },
+
+    removeMember: async function(pmId) {
+      await App.callServer('apiRemoveProjectMember', [App.token, pmId], 'Anggota dihapus dari project.');
+    },
+
+    openAddMilestoneModal: function(projectId) {
+      UI.openModal('Tambah Milestone', `
+        <form onsubmit="ProjectsView.submitAddMilestone(event, '${projectId}')">
+          <div class="form-group"><label class="form-label">Judul Milestone</label><input id="ms-title" class="form-control" required /></div>
+          <div class="form-group"><label class="form-label">Target Tanggal</label><input id="ms-due" type="date" class="form-control" /></div>
+          <div class="form-group"><label class="form-label">Deskripsi</label><textarea id="ms-desc" class="form-control"></textarea></div>
+          <button type="submit" class="btn btn-primary w-full">Simpan Milestone</button>
+        </form>
+      `);
+    },
+
+    submitAddMilestone: async function(e, projectId) {
+      e.preventDefault();
+      await App.callServer('apiAddMilestone', [App.token, projectId, {
+        title: document.getElementById('ms-title').value,
+        due_date: document.getElementById('ms-due').value,
+        description: document.getElementById('ms-desc').value
+      }], 'Milestone ditambahkan.');
+      UI.closeModal();
+    },
+
+    completeMilestone: async function(milestoneId) {
+      await App.callServer('apiUpdateMilestoneStatus', [App.token, milestoneId, 'Completed'], 'Milestone ditandai selesai!');
+    }
+  };
+</script>

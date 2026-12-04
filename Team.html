@@ -1,0 +1,152 @@
+<script>
+  /**
+   * Team.html
+   * Team Monitoring & Pixel Virtual Office (Roblox/Pixel-inspired Workspace).
+   */
+  const TeamView = {
+    viewMode: 'office', // office | table
+    ROOMS: ['Development Room', 'Project Room', 'Meeting Room', 'Testing Room', 'Break Area'],
+
+    render: function(bundle) {
+      const team = bundle.teamSnapshot || [];
+      const me = team.filter(function(m) { return m.user_id === App.user.user_id; })[0];
+
+      const statusBar = `
+        <div class="card mb-4">
+          <div class="flex justify-between items-center" style="flex-wrap:wrap;gap:12px;">
+            <div class="flex items-center gap-3">
+              ${UI.renderPixelAvatar(App.user.character_id, App.user.work_status, 44)}
+              <div>
+                <div class="font-bold">Status Saya: ${UI.statusBadge(App.user.work_status || 'Online / Available')}</div>
+                <div class="text-xs text-muted">Ruangan: ${UI.escapeHtml(App.user.current_room || 'Development Room')} • Visualisasi status kerja (bukan pelacakan perangkat)</div>
+              </div>
+            </div>
+            <div class="flex items-center gap-2" style="flex-wrap:wrap;">
+              <select id="my-work-status" class="form-control" style="width:170px;">
+                ${['Online / Available', 'Working', 'In Meeting', 'On Break', 'Blocked', 'Completed'].map(function(s) {
+                  return `<option ${App.user.work_status === s ? 'selected' : ''}>${s}</option>`;
+                }).join('')}
+              </select>
+              <select id="my-room" class="form-control" style="width:170px;">
+                ${this.ROOMS.map(function(r) {
+                  return `<option ${App.user.current_room === r ? 'selected' : ''}>${r}</option>`;
+                }).join('')}
+              </select>
+              <button class="btn btn-primary btn-sm" onclick="TeamView.updateMyPresence()">Update Status</button>
+            </div>
+          </div>
+        </div>
+      `;
+
+      const modeSwitch = `
+        <div class="flex justify-between items-center mb-3">
+          <h3 style="font-size:17px;font-weight:800;">Team Monitoring (${team.length} Anggota Aktif)</h3>
+          <div class="flex gap-2">
+            <button class="btn btn-sm ${this.viewMode==='office'?'btn-primary':'btn-ghost'}" onclick="TeamView.viewMode='office';App.renderCurrentPage();">👾 Virtual Office</button>
+            <button class="btn btn-sm ${this.viewMode==='table'?'btn-primary':'btn-ghost'}" onclick="TeamView.viewMode='table';App.renderCurrentPage();">📋 Team Table</button>
+          </div>
+        </div>
+      `;
+
+      let body = '';
+      if (this.viewMode === 'office') {
+        body = `<div class="virtual-office-grid">` + this.ROOMS.map(function(room) {
+          const occupants = team.filter(function(m) { return (m.current_room || 'Development Room') === room; });
+          return `
+            <div class="office-room">
+              <div class="office-room-title">
+                <span>${UI.escapeHtml(room)}</span>
+                <span class="badge badge-blue">${occupants.length}</span>
+              </div>
+              <div class="office-avatars">
+                ${occupants.map(function(m) {
+                  return `
+                    <div class="pixel-agent-tile" onclick="TeamView.openMemberDetail('${m.user_id}')">
+                      ${UI.renderPixelAvatar(m.character_id, m.work_status, 48)}
+                      <div class="font-semibold text-xs" style="text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;">${UI.escapeHtml(m.full_name)}</div>
+                      ${UI.statusBadge(m.work_status)}
+                    </div>
+                  `;
+                }).join('') || '<div class="text-xs text-muted">Ruangan kosong</div>'}
+              </div>
+            </div>
+          `;
+        }).join('') + `</div>`;
+      } else {
+        body = `
+          <div class="card">
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr><th>Anggota</th><th>Posisi</th><th>Project Aktif</th><th>Task Saat Ini</th><th>Status Kerja</th><th>Worklog Hari Ini</th></tr>
+                </thead>
+                <tbody>
+                  ${team.map(function(m) {
+                    return `<tr style="cursor:pointer;" onclick="TeamView.openMemberDetail('${m.user_id}')">
+                      <td>
+                        <div class="flex items-center gap-2">
+                          ${UI.renderPixelAvatar(m.character_id, m.work_status, 30)}
+                          <div>
+                            <div class="font-semibold">${UI.escapeHtml(m.full_name)}</div>
+                            <div class="text-xs text-muted">${UI.escapeHtml(m.role)}</div>
+                          </div>
+                        </div>
+                      </td>
+                      <td>${UI.escapeHtml(m.position)}</td>
+                      <td>${UI.escapeHtml(m.active_project)}</td>
+                      <td>${UI.escapeHtml(m.current_task)} (${m.current_task_progress}%)</td>
+                      <td>${UI.statusBadge(m.work_status)}</td>
+                      <td>${UI.statusBadge(m.daily_worklog_status)}</td>
+                    </tr>`;
+                  }).join('')}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        `;
+      }
+
+      return statusBar + modeSwitch + body;
+    },
+
+    updateMyPresence: async function() {
+      const work_status = document.getElementById('my-work-status').value;
+      const current_room = document.getElementById('my-room').value;
+      await App.callServer('apiUpdateUser', [App.token, App.user.user_id, {
+        work_status: work_status,
+        current_room: current_room
+      }], 'Status kerja & ruangan diperbarui!');
+      App.user.work_status = work_status;
+      App.user.current_room = current_room;
+    },
+
+    openMemberDetail: function(userId) {
+      const m = (App.bundle.teamSnapshot || []).filter(function(x) { return x.user_id === userId; })[0];
+      if (!m) return;
+      const wl = m.latest_worklog;
+      UI.openModal('Detail Anggota Tim', `
+        <div class="flex items-center gap-4 mb-4">
+          ${UI.renderPixelAvatar(m.character_id, m.work_status, 64)}
+          <div>
+            <h4 style="font-size:17px;font-weight:800;">${UI.escapeHtml(m.full_name)}</h4>
+            <div class="text-sm text-muted">${UI.escapeHtml(m.position)} • ${UI.escapeHtml(m.role)}</div>
+            <div class="mt-2 flex gap-2">${UI.statusBadge(m.work_status)} ${UI.statusBadge(m.daily_worklog_status)}</div>
+          </div>
+        </div>
+        <div class="card mb-3" style="background:var(--bg-main);padding:12px;">
+          <div class="text-xs text-muted">Project &amp; Task Aktif</div>
+          <div class="font-semibold mt-1">${UI.escapeHtml(m.active_project)}</div>
+          <div class="text-sm">${UI.escapeHtml(m.current_task)} (${m.current_task_progress}%)</div>
+          <div class="text-xs text-muted mt-2">Total Task Aktif: ${m.active_task_count} • Overdue: ${m.overdue_task_count}</div>
+        </div>
+        <div class="card" style="background:var(--bg-main);padding:12px;">
+          <div class="text-xs text-muted mb-1">Worklog Terbaru</div>
+          ${wl ? `
+            <div class="font-semibold text-sm">${UI.escapeHtml(wl.activity_title)} (${UI.escapeHtml(wl.activity_date)})</div>
+            <div class="text-xs text-muted mt-1">${UI.escapeHtml(wl.activity_description)}</div>
+          ` : '<div class="text-xs text-muted">Belum ada worklog tercatat.</div>'}
+        </div>
+      `);
+    }
+  };
+</script>

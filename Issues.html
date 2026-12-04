@@ -1,0 +1,140 @@
+<script>
+  /**
+   * Issues.html
+   * Issue & Blocker Management.
+   */
+  const IssuesView = {
+    filterStatus: '',
+
+    render: function(bundle) {
+      let issues = bundle.issues || [];
+      if (this.filterStatus) {
+        issues = issues.filter(function(i) { return i.status === IssuesView.filterStatus; });
+      }
+
+      return `
+        <div class="flex justify-between items-center mb-4" style="flex-wrap:wrap;gap:10px;">
+          <div>
+            <h3 style="font-size:18px;font-weight:800;">Issue &amp; Blocker Management</h3>
+            <div class="text-xs text-muted">Dokumentasikan dan tindaklanjuti hambatan pekerjaan secara terstruktur.</div>
+          </div>
+          <div class="flex gap-2">
+            <select class="form-control" style="width:160px;height:34px;padding:4px 8px;" onchange="IssuesView.filterStatus=this.value;App.renderCurrentPage();">
+              <option value="">Semua Status</option>
+              ${['Open','Investigating','In Progress','Resolved','Closed'].map(function(s){
+                return `<option ${IssuesView.filterStatus===s?'selected':''}>${s}</option>`;
+              }).join('')}
+            </select>
+            <button class="btn btn-primary btn-sm" onclick="IssuesView.openCreateModal()">+ Laporkan Blocker</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>Judul Kendala</th><th>Project</th><th>Pelapor</th><th>Urgensi</th><th>Status</th><th>Resolver</th><th>Aksi</th></tr>
+              </thead>
+              <tbody>
+                ${issues.map(function(i) {
+                  return `<tr>
+                    <td>
+                      <div class="font-semibold">${UI.escapeHtml(i.title)}</div>
+                      <div class="text-xs text-muted">${UI.escapeHtml(i.description)}</div>
+                    </td>
+                    <td>${UI.escapeHtml(i.project_name)}</td>
+                    <td>${UI.escapeHtml(i.reporter_name)}</td>
+                    <td>${UI.priorityBadge(i.urgency)}</td>
+                    <td>${UI.statusBadge(i.status)}</td>
+                    <td>${UI.escapeHtml(i.resolver_name)}</td>
+                    <td><button class="btn btn-ghost btn-sm" onclick="IssuesView.openUpdateModal('${i.issue_id}')">Tindaklanjut</button></td>
+                  </tr>`;
+                }).join('') || '<tr><td colspan="7" class="text-muted">Tidak ada blocker.</td></tr>'}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    },
+
+    openCreateModal: function() {
+      const projects = App.bundle.projects || [];
+      const tasks = App.bundle.tasks || [];
+      UI.openModal('Laporkan Blocker Baru', `
+        <form onsubmit="IssuesView.submitCreate(event)">
+          <div class="form-group"><label class="form-label">Judul Kendala</label><input id="is-title" class="form-control" required /></div>
+          <div class="grid-2">
+            <div class="form-group"><label class="form-label">Project Terkait</label>
+              <select id="is-proj" class="form-control" required>
+                ${projects.map(function(p){ return `<option value="${p.project_id}">${UI.escapeHtml(p.project_name)}</option>`; }).join('')}
+              </select>
+            </div>
+            <div class="form-group"><label class="form-label">Task Terkait (Opsional)</label>
+              <select id="is-task" class="form-control">
+                <option value="">-- Tidak ada --</option>
+                ${tasks.map(function(t){ return `<option value="${t.task_id}">${UI.escapeHtml(t.title)}</option>`; }).join('')}
+              </select>
+            </div>
+          </div>
+          <div class="form-group"><label class="form-label">Tingkat Urgensi</label>
+            <select id="is-urg" class="form-control"><option>Medium</option><option>High</option><option>Critical</option><option>Low</option></select>
+          </div>
+          <div class="form-group"><label class="form-label">Deskripsi Kendala</label><textarea id="is-desc" class="form-control" required></textarea></div>
+          <button type="submit" class="btn btn-primary w-full">Kirim Laporan Blocker</button>
+        </form>
+      `);
+    },
+
+    submitCreate: async function(e) {
+      e.preventDefault();
+      await App.callServer('apiCreateIssue', [App.token, {
+        title: document.getElementById('is-title').value,
+        project_id: document.getElementById('is-proj').value,
+        task_id: document.getElementById('is-task').value,
+        urgency: document.getElementById('is-urg').value,
+        description: document.getElementById('is-desc').value
+      }], 'Blocker berhasil dilaporkan!');
+      UI.closeModal();
+    },
+
+    openUpdateModal: function(issueId) {
+      const i = (App.bundle.issues || []).filter(function(x) { return x.issue_id === issueId; })[0];
+      if (!i) return;
+      const users = (App.bundle.users || []).filter(function(u) { return u.account_status === 'Active'; });
+      UI.openModal('Tindaklanjut Blocker', `
+        <form onsubmit="IssuesView.submitUpdate(event, '${issueId}')">
+          <div class="font-bold mb-2">${UI.escapeHtml(i.title)}</div>
+          <div class="grid-2">
+            <div class="form-group"><label class="form-label">Status Penanganan</label>
+              <select id="iu-status" class="form-control">
+                ${['Open','Investigating','In Progress','Resolved','Closed'].map(function(s){
+                  return `<option ${i.status===s?'selected':''}>${s}</option>`;
+                }).join('')}
+              </select>
+            </div>
+            <div class="form-group"><label class="form-label">Assigned Resolver</label>
+              <select id="iu-res" class="form-control" ${App.canManageTasks() ? '' : 'disabled'}>
+                <option value="">-- Belum ditugaskan --</option>
+                ${users.map(function(u){ return `<option value="${u.user_id}" ${i.resolver_id===u.user_id?'selected':''}>${UI.escapeHtml(u.full_name)}</option>`; }).join('')}
+              </select>
+            </div>
+          </div>
+          <div class="form-group"><label class="form-label">Catatan Penyelesaian (Resolution Notes)</label>
+            <textarea id="iu-notes" class="form-control">${UI.escapeHtml(i.resolution_notes || '')}</textarea>
+          </div>
+          <button type="submit" class="btn btn-primary w-full">Simpan Update</button>
+        </form>
+      `);
+    },
+
+    submitUpdate: async function(e, issueId) {
+      e.preventDefault();
+      await App.callServer('apiUpdateIssue', [App.token, issueId, {
+        status: document.getElementById('iu-status').value,
+        resolver_id: document.getElementById('iu-res').value,
+        resolution_notes: document.getElementById('iu-notes').value
+      }], 'Status blocker diperbarui.');
+      UI.closeModal();
+    }
+  };
+</script>
